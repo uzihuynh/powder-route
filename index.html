@@ -93,6 +93,10 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
       <label class="l">Departure<input type="time" id="time" value="06:00"></label>
     </div>
     <div class="f2">
+      <label class="l">Coming home<select id="ret"><option value="0">Same day</option><option value="1">Next day</option><option value="2">2 days later</option><option value="3">3 days later</option><option value="4">4 days later</option><option value="none">Skip this</option></select></label>
+      <label class="l">Heading home<input type="time" id="rtime" value="16:00"></label>
+    </div>
+    <div class="f2">
       <label class="l">People<input type="number" id="party" min="1" max="12" value="4" inputmode="numeric"></label>
       <label class="l">Gear
         <select id="gear">
@@ -138,6 +142,7 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .verdict.stale .stalebox{display:grid}
 </style>
 <section id="verdict" class="verdict" hidden></section>
+<section id="outlook" class="card" hidden></section>
 <div class="cols"><div class="colA"><section id="pass" class="card" hidden></section>
 <section id="profile" class="card" hidden>
   <h2>The drive</h2>
@@ -471,6 +476,17 @@ main.wrap{padding-top:0}
 .al details{margin-top:4px}
 @media(max-width:999px){.hero::after{background:linear-gradient(90deg,rgba(8,34,62,.74),rgba(8,34,62,.55) 60%,rgba(8,34,62,.25))}}
 .hastrip .hero::after{background:linear-gradient(90deg,rgba(8,34,62,.74),rgba(8,34,62,.5) 60%,rgba(8,34,62,.1))}
+
+.v-row{display:flex;gap:20px 32px;justify-content:space-between;align-items:center}
+.v-pct{flex:0 0 auto;width:min(190px,40%);text-align:center;border-left:2px solid currentColor;padding-left:24px}.v-pct b{display:block;font-size:clamp(40px,5vw,60px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.v-pct span{display:block;font-size:14px;font-weight:700;line-height:1.3;margin-top:6px}
+@media(max-width:640px){.v-row{flex-direction:column;align-items:stretch;gap:12px}.v-pct{width:auto;text-align:left;border-left:0;border-top:2px solid currentColor;padding:10px 0 0;display:flex;gap:12px;align-items:center}.v-pct span{margin:0}}
+.read{margin:12px 0 0;display:grid;gap:12px 28px}@media(min-width:760px){.read{grid-template-columns:1fr 1fr}}.read dt{font-size:14px;font-weight:700;color:var(--mute)}.read dd{margin:2px 0 0;line-height:1.45}
+.sug{margin-top:16px;padding:12px 14px;border-radius:12px;background:#e9f2fb}.sug h3{margin:0;color:var(--ink)}.sug p{margin:6px 0 0}.sug .btn{margin-left:4px;background:#fff}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.days button{border:2px solid transparent;border-radius:10px;padding:8px 4px;display:grid;gap:1px;text-align:center;font-size:13px}.days b{font-size:17px;font-weight:900}
+.days .d0{background:#ddf3e4;color:#0f5c2c}.days .d1{background:#fff3cc;color:#5c3d00}.days .d2{background:#fcc02a;color:#251900}.days .d3{background:#c42d23;color:#fff}.days [aria-current]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}.days button:hover{border-color:var(--ice)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px;margin-top:10px}.bars i{height:10px;border-radius:5px;background:#dde5eb;overflow:hidden}.bars u{display:block;height:100%}.b0{background:#1b8547}.b1{background:#ffd666}.b2{background:#e0a100}.b3{background:#c42d23}
+@media(min-width:1000px){#view-planner:not(.hastrip) #tripForm{grid-template-columns:1.2fr 1.2fr .9fr .8fr auto}#view-planner:not(.hastrip) #tripForm>.go{grid-column:5;grid-row:1/3;align-self:end;margin:0;min-height:44px}#view-planner:not(.hastrip) #destCustomRow{grid-column:1/5;order:0}#view-planner:not(.hastrip) #tripForm:has(#destCustomRow:not([hidden]))>.go{grid-row:1/4}}
 </style>
 <dialog id="garage">
   <div class="dlg">
@@ -478,37 +494,38 @@ main.wrap{padding-top:0}
     <div id="gList" class="gl"></div>
     <div class="acts" id="gListActs"><button class="btn" type="button" id="gAdd">Add a car</button></div>
     <form id="vForm" class="f" hidden autocomplete="off">
-      <div class="f3">
-        <label class="l">Year<input type="text" name="year" inputmode="numeric" maxlength="4" placeholder="2021"></label>
-        <label class="l">Make<input type="text" name="make" required placeholder="Subaru"></label>
-        <label class="l">Model<input type="text" name="model" required placeholder="Outback"></label>
-      </div>
-      <div class="f2">
-        <label class="l">Trim<input type="text" name="trim" placeholder="Premium"></label>
-        <label class="l">Body
-          <select name="body"><option value="sedan">Sedan or coupe</option><option value="hatch">Hatchback or wagon</option><option value="suv">SUV or crossover</option><option value="suv3">3-row SUV</option><option value="minivan">Minivan</option><option value="truck">Pickup</option></select>
-        </label>
-      </div>
       <div class="f2">
         <label class="l">Drivetrain
           <select name="drive"><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select>
         </label>
+        <label class="l">Type of car
+          <select name="body"><option value="sedan">Sedan or coupe</option><option value="hatch">Hatchback or wagon</option><option value="suv">SUV or crossover</option><option value="suv3">3-row SUV</option><option value="minivan">Minivan</option><option value="truck">Pickup</option></select>
+        </label>
+      </div>
+      <label class="l">Tires
+        <select name="tireType"><option value="all-season">All-season, or not sure</option><option value="winter">Winter (snowflake symbol)</option><option value="summer">Summer / performance</option></select>
+      </label>
+      <label class="chk" id="msRow"><input type="checkbox" name="ms"><span>The sidewall says M+S and the tread is at least 6/32" <span class="hint">(Caltrans counts these as snow tires. Leave it off if you’re not sure.)</span></span></label>
+      <label class="chk"><input type="checkbox" name="rack"><span>Roof rack or cargo box for boards and skis</span></label>
+      <div class="hint" style="font-size:14px">That’s enough for a verdict. The rest is optional.</div>
+      <div class="f3">
+        <label class="l">Year<input type="text" name="year" inputmode="numeric" maxlength="4" placeholder="2021"></label>
+        <label class="l">Make<input type="text" name="make" placeholder="Subaru"></label>
+        <label class="l">Model<input type="text" name="model" placeholder="Outback"></label>
+      </div>
+      <div class="f2">
+        <label class="l">Trim<input type="text" name="trim" placeholder="Premium"></label>
+        <label class="l">Tire size, to match chains<input type="text" name="tire" placeholder="215/50R17"></label>
+      </div>
+      <div class="f2">
         <label class="l">SAE chain class
           <select name="sae"><option value="S">Class S (most modern cars)</option><option value="U">Class U</option><option value="W">Class W</option><option value="unknown">Not sure</option><option value="none">Manual says no chains</option></select>
         </label>
-      </div>
-      <div class="f2">
-        <label class="l">Tire size<input type="text" name="tire" required placeholder="215/50R17"></label>
-        <label class="l">Tire type
-          <select name="tireType"><option value="all-season">All-season</option><option value="winter">Winter (snowflake)</option><option value="summer">Summer / performance</option></select>
+        <label class="l">People who fit with gear
+          <input type="number" name="cap" min="1" max="9" inputmode="numeric">
         </label>
       </div>
-      <label class="chk" id="msRow"><input type="checkbox" name="ms"><span>My all-seasons are marked M+S and have at least 6/32" of tread <span class="hint">(Caltrans counts these as snow tires)</span></span></label>
-      <label class="chk"><input type="checkbox" name="rack"><span>Roof rack or cargo box for boards and skis</span></label>
-      <label class="l">People who fit with gear
-        <input type="number" name="cap" min="1" max="9" inputmode="numeric">
-        <span class="hint" id="capHint"></span>
-      </label>
+      <span class="hint" id="capHint"></span>
       <div class="acts"><button class="btn" type="button" id="vCancel">Cancel</button><button class="btn primary" type="submit">Save car</button></div>
     </form>
     <div class="tools" id="gTools">
@@ -637,13 +654,13 @@ async function getJSON(url,{timeout=15000,retries=1}={}){let err;for(let a=0;a<=
 function fillDest(){const sel=$('#dest');sel.innerHTML=RESORTS.map(g=>'<optgroup label="'+esc(g[0])+'">'+g[1].map(r=>'<option value="'+r[0]+'">'+esc(r[1])+'</option>').join('')+'</optgroup>').join('')+'<optgroup label="Other"><option value="custom">Somewhere else (enter address)</option></optgroup>';}
 function tomorrow(){const p=laParts(Date.now()+864e5);return p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');}
 function loadInputs(){const s=store.get('trip',null);fillDest();$('#date').value=tomorrow();if(!s)return false;
- if(s.dest&&(RES[s.dest]||s.dest==='custom'))$('#dest').value=s.dest;$('#destCustom').value=s.destCustom||'';$('#from').value=s.from||'';$('#time').value=s.time||'06:00';$('#party').value=s.party||4;$('#gear').value=s.gear||'day';
+ if(s.dest&&(RES[s.dest]||s.dest==='custom'))$('#dest').value=s.dest;$('#destCustom').value=s.destCustom||'';$('#from').value=s.from||'';$('#time').value=s.time||'06:00';$('#party').value=s.party||4;$('#gear').value=s.gear||'day';$('#ret').value=s.ret||'0';$('#rtime').value=s.rtime||'16:00';
  if(s.date&&s.date>=todayStr())$('#date').value=s.date;$('#destCustomRow').hidden=$('#dest').value!=='custom';return true;}
 function todayStr(){const p=laParts(Date.now());return p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');}
 function readInputs(){const destId=$('#dest').value;const date=$('#date').value,time=$('#time').value;const [y,m,d]=date.split('-').map(Number);const [hh,mm]=time.split(':').map(Number);
- const inp={destId,destCustom:$('#destCustom').value.trim(),from:$('#from').value.trim(),date,time,party:Math.max(1,Math.min(12,parseInt($('#party').value,10)||1)),gear:$('#gear').value};
+ const inp={destId,destCustom:$('#destCustom').value.trim(),from:$('#from').value.trim(),date,time,party:Math.max(1,Math.min(12,parseInt($('#party').value,10)||1)),gear:$('#gear').value,ret:$('#ret').value,rtime:$('#rtime').value||'16:00'};
  if(!inp.from)throw new Error('Enter where you are leaving from.');if(destId==='custom'&&!inp.destCustom)throw new Error('Enter the destination address.');if(!y||isNaN(hh))throw new Error('Pick a date and departure time.');
- inp.dep=laTime(y,m,d,hh,mm);store.set('trip',{dest:destId,destCustom:inp.destCustom,from:inp.from,date,time,party:inp.party,gear:inp.gear});return inp;}
+ inp.dep=laTime(y,m,d,hh,mm);if(inp.dep<Date.now()-6*H)throw new Error('That departure time has passed. Pick a later one.');inp.retDep=null;if(inp.ret!=='none'){const [rh,rm]=inp.rtime.split(':').map(Number);inp.retDep=laTime(y,m,d+ +inp.ret,rh,rm);if(inp.retDep<=inp.dep)throw new Error('The drive home has to be after you leave. Change the time or pick a later day.');}store.set('trip',{dest:destId,destCustom:inp.destCustom,from:inp.from,date,time,party:inp.party,gear:inp.gear,ret:inp.ret,rtime:inp.rtime});return inp;}
 
 async function geocode(q){const key=q.trim().toLowerCase();const cache=store.get('geo',{});if(cache[key])return cache[key];let r=null;
  try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(q),{timeout:10000,retries:0});if(j[0])r={lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name.split(',').slice(0,3).join(',').trim()};}catch(e){}
@@ -799,10 +816,10 @@ const CAP={sedan:[3,4],hatch:[3,4],suv:[3,4],suv3:[5,6],minivan:[5,6],truck:[4,4
 const BODY={sedan:'sedan',hatch:'hatchback or wagon',suv:'SUV',suv3:'3-row SUV',minivan:'minivan',truck:'pickup'};
 const defCap=v=>(CAP[v.body]||CAP.sedan)[v.rack?1:0];
 function capFor(v,gear){const base=v.cap?+v.cap:defCap(v);if(gear==='overnight')return(v.rack||['suv3','minivan','truck'].includes(v.body))?base:Math.max(1,base-1);if(gear==='light')return Math.min(base+1,['suv3','minivan'].includes(v.body)?7:5);return base;}
-const carName=v=>[v.year,v.make,v.model].filter(Boolean).join(' ');
-const shortName=v=>v.model||v.make||'car';
+const carName=v=>[v.year,v.make,v.model].filter(Boolean).join(' ')||v.drive+' '+(BODY[v.body]||'car');
+const shortName=v=>v.model||v.make||v.drive+' '+(BODY[v.body]||'car');
 function tireKey(s){const m=String(s||'').toUpperCase().replace(/\s+/g,'').match(/^(LT|P)?(\d{3})\/(\d{2})Z?R?F?-?(\d{2}(?:\.5)?)/);if(!m)return null;return{lt:m[1]==='LT',k:m[2]+'/'+m[3]+'-'+m[4],pretty:(m[1]==='LT'?'LT':'')+m[2]+'/'+m[3]+'R'+m[4]};}
-function chainFor(v){const t=tireKey(v.tire);if(!t)return{ok:false,msg:'Couldn’t read the tire size “'+v.tire+'”. Use the format 215/50R17.'};const p=SZ[(t.lt?'LT':'')+t.k]||SZ[t.k]||SZ['LT'+t.k];
+function chainFor(v){if(!String(v.tire||'').trim())return{ok:false,msg:'Add your tire size to see which chains fit.'};const t=tireKey(v.tire);if(!t)return{ok:false,msg:'Couldn’t read the tire size “'+v.tire+'”. Use the format 215/50R17.'};const p=SZ[(t.lt?'LT':'')+t.k]||SZ[t.k]||SZ['LT'+t.k];
  if(!p)return{ok:false,size:t.pretty,msg:t.pretty+' isn’t in our Super Z6 table. Check the chain package or Peerless’s fit chart for your exact size.'};return{ok:true,size:t.pretty,part:p,name:'Peerless Super Z6 '+p};}
 function driveWheels(v){if(v.drive==='FWD')return'front wheels';if(v.drive==='RWD')return'rear wheels';return'axle your owner’s manual names (front on most FWD-based AWD like Subaru, RAV4, CR-V)';}
 function verdictFor(v,plan,wx){const awd=v.drive==='AWD'||v.drive==='4WD';const snowT=v.tireType==='winter'||(v.tireType==='all-season'&&v.ms);const flags=[];let req,why='';const L=plan==null?2:Math.min(plan,3);
@@ -827,6 +844,88 @@ function rankCars(cars,plan,wx,party,gear){const list=cars.map(v=>{const vd=verd
   if(okFit)return{list,rec:okFit,capNote:''};}
  return{list,rec,capNote};}
 
+/* ---------- outlook: chance of chain controls at a given time ----------
+   82 forecast runs (51 ECMWF + 31 NOAA GEFS, via Open-Meteo) are each turned into a chain level with the same rules,
+   so a percentage is the share of runs that end at that level. NWS and live Caltrans status count for more close in. */
+const ENS={};
+const ENS_RUNS='82 runs of the ECMWF and NOAA forecast models';
+function snowRatio(T){return T>=35?0:T>=32?10*(35-T)/3:T>=25?10:T>=15?13:16;}
+async function fetchEns(ps){const key=ps.map(x=>x.p.map(v=>v.toFixed(3)).join()).join('|');if(ENS[key]&&Date.now()-ENS[key].at<30*60e3)return ENS[key].v;
+ const j=await getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?latitude='+ps.map(x=>x.p[0].toFixed(4)).join()+'&longitude='+ps.map(x=>x.p[1].toFixed(4)).join()+'&elevation='+ps.map(x=>Math.round(x.ft/3.28084)).join()+'&hourly=temperature_2m,precipitation&models=ecmwf_ifs025,gfs_seamless&forecast_days=16&timeformat=unixtime&timezone=GMT',{timeout:25000});
+ const v=(Array.isArray(j)?j:[j]).map(a=>{const h=a.hourly,runs=[];Object.keys(h).filter(k=>k.startsWith('temperature_2m')).forEach(k=>{const P=h[k.replace('temperature_2m','precipitation')];if(!P)return;const T=h[k];let n=0;while(n<T.length&&T[n]!=null&&P[n]!=null)n++;const F=[],W=[],S=[];for(let i=0;i<n;i++){const f=T[i]*9/5+32,w=P[i]/25.4;F.push(f);W.push(w);S.push(w*snowRatio(f));}runs.push({n,F,W,S});});return{t0:h.time[0]*1000,runs};});
+ ENS[key]={at:Date.now(),v};return v;}
+const sumI=(a,i,j)=>{let s=0;for(let k=Math.max(0,i);k<j&&k<a.length;k++)s+=a[k];return s;};
+function runCond(e,r,t,p){const i=Math.floor((t-e.t0)/H);if(i<1||i+1>=r.n)return null;const T=r.F[i],s=sun(p[0],p[1],t),dark=t<s.rise+45*60e3||t>s.set-30*60e3;
+ let dryH=0;while(dryH<48&&i-dryH-1>=0&&r.S[i-dryH-1]<0.05)dryH++;const c={T,dark,snow12:sumI(r.S,i-12,i+1),snowNow:sumI(r.S,i-1,i+1),snow24:sumI(r.S,i-24,i+1),dryH};
+ const w24=sumI(r.W,i-24,i),mx=Math.max(...r.F.slice(Math.max(0,i-18),i+1));c.wet=c.snow12>=0.1||w24>=0.02;c.ice=T<=32&&(c.wet||mx>=34&&T<=31)?(dark||T<=25?2:1):T<=36&&c.wet&&dark?1:0;return c;}
+const pct=(a,q)=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.round(q*(s.length-1))))];};
+// at: crossing time. cur: Caltrans level now in that direction, or null.
+function outlook(p,t,cur){const hrs=(t-Date.now())/H,add=(P,l,w)=>{P[Math.min(3,l)]+=w;};let ens=null,cs=[];
+ if(p.ens){cs=p.ens.runs.map(r=>runCond(p.ens,r,t,p.wxp)).filter(Boolean);if(cs.length>=20){ens=[0,0,0,0];cs.forEach(c=>add(ens,implied(c,0).lv,1/cs.length));}else cs=[];}
+ let nws=null;const c=p.grid?cond(p.grid,t,p.wxp,0):null;
+ if(c){nws=[0,0,0,0];[[.5,.1],[.75,.25],[1,.3],[1.3,.25],[1.7,.1]].forEach(([k,w])=>add(nws,implied({...c,snow12:(c.snow12||0)*k,snowNow:(c.snowNow||0)*k,snow24:(c.snow24||0)*k},0).lv,w));}
+ if(!ens&&!nws)return null;const w=!ens?1:!nws?0:hrs<=72?0.6:0.4;let P=[0,1,2,3].map(i=>(nws?nws[i]*w:0)+(ens?ens[i]*(1-w):0));
+ if(cur!=null&&hrs<=24&&hrs>=-1){const k=hrs<=6?0.8:hrs<=12?0.6:0.35,l=Math.min(3,cur);P=P.map((x,i)=>x*(1-k)+(i===l?k:0));}
+ const cum=[1,P[1]+P[2]+P[3],P[2]+P[3],P[3]];const plan=cum[3]>=.5?3:cum[2]>=.5?2:cum[1]>=.5?1:0;
+ const med=k=>pct(cs.map(x=>x[k]),.5);const m=cs.length?{T:med('T'),snow12:med('snow12'),snowNow:med('snowNow'),snow24:med('snow24'),dryH:med('dryH'),ice:med('ice'),dark:cs[0].dark,wet:cs.filter(x=>x.wet).length>=cs.length/2,est:true}:null;
+ return{t,cum,P,plan,c:c||m,nws:!!c,n:cs.length,lo:pct(cs.map(x=>x.snow24),.1),hi:pct(cs.map(x=>x.snow24),.9),Tlo:pct(cs.map(x=>x.T),.1),Thi:pct(cs.map(x=>x.T),.9)};}
+// A route is as bad as its worst pass.
+function joinOut(os){os=os.filter(Boolean);if(!os.length)return null;const cum=[0,1,2,3].map(i=>Math.max(...os.map(o=>o.cum[i])));return{cum,plan:cum[3]>=.5?3:cum[2]>=.5?2:cum[1]>=.5?1:0,worst:os.slice().sort((a,b)=>b.cum[3]-a.cum[3]||b.cum[2]-a.cum[2]||b.cum[1]-a.cum[1])[0]};}
+// Chance that this car has to have chains on.
+function carChance(v,cum){const P=[1-cum[1],cum[1]-cum[2],cum[2]-cum[3],cum[3]];return P.reduce((s,x,l)=>s+(verdictFor(v,l,null).req==='on'?x:0),0);}
+const pc5=x=>x<.05?'under 5%':x>.95?'over 95%':Math.round(x*20)*5+'%';
+const pcs=x=>x<.05?'<5%':x>.95?'>95%':Math.round(x*20)*5+'%';
+const BADWARN=/^(blizzard|avalanche|ice storm|snow squall) warning/i;
+const warnAt=(p,t)=>(p.alerts||[]).find(a=>BADWARN.test(a.event)&&t>=Date.parse(a.onset||a.effective)&&t<=Date.parse(a.ends||a.expires));
+function judge(passes,times,cur){const os=passes.map((p,i)=>outlook(p,times[i],cur?cur(p):null));passes.forEach((p,i)=>{if(os[i])os[i].p=p;});const o=joinOut(os);if(!o)return null;o.os=os;passes.forEach((p,i)=>{const w=warnAt(p,times[i]);if(w&&!o.warn)o.warn={a:w,p};});o.skip=!!o.warn||o.cum[3]>=.5;return o;}
+function roadTxt(o){const c=o.worst.c;if(o.cum[3]>=.5||o.warn)return'Deep snow and very poor visibility. Expect holds, and the road may close.';if(!c)return'Unknown.';
+ if((c.snowNow||0)>=.5||(c.snow12||0)>=2&&c.dryH<6)return'Snow-packed lanes. Plan on 25 to 30 mph through the control area.';
+ if((c.snow24||0)>=1)return'Mostly plowed, with slush or packed snow in places and icy patches in the shade.';
+ if((c.snow12||0)>=.3)return'A thin coat of snow, slick on the climbs.';
+ if(c.ice>=2)return'Mostly clear, but black ice is likely on shaded curves and bridges.';if(c.ice===1)return'Mostly clear, with a chance of icy spots.';return c.wet?'Wet but clear.':'Clear and dry.';}
+function snowTxt(o){const w=o.worst,c=w.c,n=w.p.generic?'The high point':w.p.name;if(!c)return'';const s=c.snow24||0;let t=s<.3?n+' gets little or no snow in the day before you cross':n+' gets about '+inch(s)+' of snow in the day before you cross';
+ if(s>=.3&&!c.est)t+=c.dryH>=2?', and it stops roughly '+(c.dryH>=48?'two days':c.dryH+' hours')+' ahead of you':(c.snowNow||0)>=.1?', and it’s still snowing when you get there':'';
+ if(w.n&&w.hi>=.5)t+='. Most model runs land between '+inch(w.lo)+' and '+inch(w.hi);return t+'.';}
+function changeTxt(o){const w=o.worst,a=o.cum[1];if(o.warn)return'If the '+o.warn.a.event.toLowerCase()+' is dropped or ends early, check again.';
+ if(!w.n)return'A shift of a few hours in the storm would change this.';const hv=pc5(o.cum[3]);
+ if(a<.5)return w.hi>=2?'A wetter storm. The snowier runs bring '+inch(w.hi)+', which could put chain controls up.':w.c&&(w.c.snow24||0)>=2?'The storm hanging on a few hours longer. Crews would have less time to clear the road.':'Not much. Even the snowier runs stay light.';
+ return w.lo<1?'A drier or faster storm. The lighter runs bring only '+inch(w.lo)+', and crews would likely clear that.':'Little. Even the lighter runs bring '+inch(w.lo)+'. The chance of R-3 or a closure is '+hv+'.';}
+const daysOut=t=>(t-Date.now())/864e5;
+const conf=t=>{const d=daysOut(t);return d<=2?'High confidence':d<=5?'Medium confidence':'Low confidence';};
+
+function dayAt(t,n){const p=laParts(t);return laTime(p.y,p.m,p.d+n,p.h,p.mi);}
+const isoDay=t=>{const p=laParts(t);return p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');};
+// Same trip, same clock times, on each of the next two weeks.
+function dayTable(R){const out=[];if(!R.out)return out;const today=isoDay(Date.now());const base=Math.round((laTime(...R.inp.date.split('-').map(Number),12)-laTime(...today.split('-').map(Number),12))/864e5);
+ for(let n=-base;n<=15-base;n++){const dep=dayAt(R.inp.dep,n);if(dep<Date.now())continue;const o=judge(R.passes.filter(p=>p.wxp),R.passes.filter(p=>p.wxp).map(p=>dayAt(p.eta,n)),p=>p.now?p.now.lv:null);if(!o)continue;
+  const b=R.inp.retDep?judge(R.passes.filter(p=>p.wxp),R.passes.filter(p=>p.wxp).map(p=>dayAt(p.retEta,n)),p=>p.back?p.back.lv:null):null;
+  out.push({n,dep,iso:isoDay(dep),o,b,skip:o.skip||!!(b&&b.skip),ch:chanceOf(R,o),bch:b?chanceOf(R,b):0});}return out;}
+function chanceOf(R,o){const v=R.rk&&R.rk.rec&&R.rk.rec.v;return v?carChance(v,o.cum):o.cum[1];}
+function pickDay(R){const me=R.days.find(d=>d.n===0);const bad=d=>Math.max(d.ch,d.bch)+(d.skip?1:0);if(!me||bad(me)<.5)return null;
+ return R.days.filter(d=>d.n&&Math.abs(d.n)<=6&&!d.skip&&bad(me)-bad(d)>=.2&&bad(d)<.5).sort((a,b)=>(Math.abs(a.n)-Math.abs(b.n))||bad(a)-bad(b))[0]||null;}
+// Another way in, only when it crosses a different pass and is clearly better.
+async function altRoute(R){const o=[R.origin.lat,R.origin.lon],d=[R.dest.lat,R.dest.lon];if(!(d[0]>38.5&&d[0]<39.6&&d[1]>-120.5&&d[1]<-119.6&&o[1]<-120.7))return null;const mine=R.passes.map(p=>p.id).join();const res=[];
+ for(const v of VIAS.filter(v=>/Jackson|Placerville|Truckee/.test(v[2]))){if(nearestOnRoute(R.route,v).d<4)continue;try{const r=(await osrm([o,[v[0],v[1]],d],false))[0];if(blockedBy(r,laParts(R.inp.dep).m).length||r.dur>R.route.dur*1.4)continue;
+   const cc=R.cc?onRoute(r,R.cc.recs.filter(c=>c.inService),0.6,true).filter(c=>c.out):[];const ps=detectPasses(r,null,[],'').filter(p=>!p.nv);if(!ps.length||ps.map(p=>p.id).join()===mine)continue;
+   ps.forEach(p=>{p.wxp=p.pts[0];p.now=worst(cc.filter(c=>c.num===p.num));});const e=await fetchEns(ps.map(p=>({p:p.wxp,ft:p.elev})));await Promise.all(ps.map(async(p,i)=>{p.ens=e[i];try{p.grid=await nwsGrid(p.wxp);}catch(x){}p.alerts=await nwsAlerts(p.wxp).catch(()=>[]);}));
+   if(R.inp.dep-Date.now()<864e5&&ps.some(p=>p.now&&p.now.lv>=4))continue;const j=judge(ps,ps.map(p=>R.inp.dep+p.t*1000),p=>p.now?p.now.lv:null);if(j)res.push({r,ps,j,ch:chanceOf(R,j)});}catch(e){}}
+ const mc=chanceOf(R,R.out);return res.filter(x=>(R.out.skip&&!x.j.skip)||(x.j.skip===R.out.skip&&mc-x.ch>=.2)).sort((a,b)=>a.j.skip-b.j.skip||a.ch-b.ch)[0]||null;}
+
+function renderOutlook(R){const el=$('#outlook');el.hidden=false;if(!R.passes.length){el.hidden=true;return;}
+ if(!R.out){el.innerHTML='<h2>Our read</h2><div class="meta">'+(daysOut(R.inp.dep)>14?'Forecast models only reach about 15 days ahead. Pick this trip again closer to the date.':'The forecast services didn’t answer, so there’s no call for this date.')+'</div>';return;}
+ const o=R.out,b=R.back,r=[],who=R.rk.rec?'chains on the '+esc(shortName(R.rk.rec.v)):'chain controls';
+ r.push(['Snow',snowTxt(o)]);r.push(['Road on the way up',roadTxt(o)]);r.push(['What would change this',changeTxt(o)]);
+ if(b)r.push(['Drive home, '+fDT(R.inp.retDep),(b.skip&&!o.skip?'This is the bigger worry. ':'')+(b.warn?b.warn.a.event+' in effect as you cross. ':'')+roadTxt(b)+' '+pc5(chanceOf(R,b)).replace(/^./,x=>x.toUpperCase())+' chance of '+(R.rk.rec?'needing chains on':'chain controls')+'.']);
+ const sug=[];const d=pickDay(R);if(d)sug.push('<b>'+esc(fD(d.dep))+'</b> looks better: '+pc5(Math.max(d.ch,d.bch))+' chance of '+who+(b?', counting the drive home':'')+'. <button class="btn sm" type="button" data-day="'+d.iso+'">Switch to '+esc(fDs(d.dep))+'</button>');
+ else if(o.skip||b&&b.skip)sug.push('No clearly better day within a week either side. Check again tomorrow.');
+ const L=R.leave;if(L&&L.best&&L.base&&L.best!==L.base&&!o.skip)sug.push('Leaving at <b>'+esc(fT(L.best.dep))+'</b> instead gives you a safer crossing. See “When to leave.”');
+ const A=R.alt;if(A)sug.push('Going over <b>'+esc(A.ps.map(p=>p.name+' ('+p.hwy+')').join(' and '))+'</b> looks safer: '+pc5(A.ch)+' chance of '+who+', about '+dur(A.r.dur)+' on clear roads instead of '+dur(R.freeDur)+'.');
+ el.innerHTML='<div class="passhead"><h2>Our read</h2><span class="pill unk">'+esc(conf(R.inp.dep))+' · '+(daysOut(R.inp.dep)<1?'under a day':Math.round(daysOut(R.inp.dep))+' day'+(Math.round(daysOut(R.inp.dep))===1?'':'s'))+' out</span></div><dl class="read">'+r.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl>'+
+  (sug.length?'<div class="sug"><h3>Safer options</h3>'+sug.map(s=>'<p>'+s+'</p>').join('')+'</div>':'')+
+  (R.days.length>1?'<h3>Same trip on other days</h3><div class="days">'+R.days.map(x=>{const m=Math.max(x.ch,x.bch);return'<button type="button" data-day="'+x.iso+'" class="'+(x.skip?'d3':m>=.5?'d2':m>=.2?'d1':'d0')+'"'+(x.n===0?' aria-current="date"':'')+'><span>'+esc(fDs(x.dep).replace(',',''))+'</span><b>'+(x.skip?'Skip':pcs(m))+'</b><span>'+(Math.max(x.o.plan,x.b?x.b.plan:0)?'Likely R-'+Math.max(x.o.plan,x.b?x.b.plan:0):'No controls')+'</span></button>';}).join('')+'</div>':'')+
+  '<div class="meta" style="margin-top:10px">Percentages are the chance of '+who+(b?', whichever way is worse':'')+'. They come from '+[o.worst.n?ENS_RUNS:'',o.worst.nws?'the National Weather Service forecast':'',daysOut(R.inp.dep)<1?'today’s Caltrans status':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1')+'. Turning snow into a chain level is our estimate, not a Caltrans prediction.</div>';}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){$('#date').value=d.dataset.day;run();scrollTo({top:0});}});
+
 /* ---------- main run ---------- */
 let S=null;let running=false;let tab='';
 const PSTEPS=[['geo','Finding your start point'],['route','Working out the route and which pass it crosses'],['cal','Reading live Caltrans chain controls'],['nws','Pulling the NWS forecast for the pass'],['think','Checking each car']];
@@ -835,7 +934,7 @@ function showErr(msg){const e=$('#err');e.hidden=!msg;e.textContent=msg||'';}
 
 async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){showErr(e.message);return;}
  running=true;showErr('');$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination').replace(/ \(.*/,'');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
- ['verdict','pass','profile','weather','leave','cars','check','sources'].forEach(id=>$('#'+id).hidden=true);
+ ['verdict','outlook','pass','profile','weather','leave','cars','check','sources'].forEach(id=>$('#'+id).hidden=true);
  const R={inp,errs:[],started:Date.now()};
  try{
   prog('geo');let origin=store.get('here',null);origin=(origin&&origin.text===inp.from)?origin:await geocode(inp.from);$('#fromHint').textContent='Starting at '+origin.label;
@@ -857,24 +956,23 @@ async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){sh
   const wxPasses=passes.slice().sort((a,b)=>(b.hp?b.hp.ft:b.elev)-(a.hp?a.hp.ft:a.elev)).slice(0,3);
   await Promise.all(wxPasses.map(async p=>{p.wxp=p.hp?p.hp.p:p.pts[0];try{p.grid=await nwsGrid(p.wxp);}catch(e){p.gridErr=e.message;}try{p.alerts=await nwsAlerts(p.wxp);}catch(e){p.alerts=null;}}));
   try{R.destGrid=await nwsGrid([dest.lat,dest.lon]);}catch(e){R.destGridErr=e.message;}
-  const nwsOK=wxPasses.some(p=>p.grid);prog('nws',nwsOK||!wxPasses.length?'done':'fail');prog('think');
+  const nwsOK=wxPasses.some(p=>p.grid);if(wxPasses.length&&daysOut(inp.dep)<16){try{const e=await fetchEns(wxPasses.map(p=>({p:p.wxp,ft:p.hp?p.hp.ft:p.elev})));wxPasses.forEach((p,i)=>p.ens=e[i]);}catch(e){R.errs.push('Long-range forecast unavailable ('+e.message+').');}}
+  passes.forEach(p=>{p.back=worst((p.cc||[]).filter(c=>!c.out));});prog('nws',nwsOK||wxPasses.some(p=>p.ens)||!wxPasses.length?'done':'fail');prog('think');
   // ETA model
   R.cars=store.get('cars',[]);
   const factorFor=(lv,snowy)=>lv==null?1.3:lv>=3?1.8:lv>=2?1.5:lv>=1?1.3:snowy?1.15:1;
   const offset=(tFree,f,chainT,chainMin)=>tFree+Math.max(0,tFree-R.mtnT0)*(f-1)+(chainT!=null&&tFree>=chainT?chainMin*60:0);
-  const nowLv=R.now?R.now.lv:null;let f0=factorFor(nowLv,false);
+  const nowLv=R.now&&inp.dep-Date.now()<864e5?R.now.lv:0;let f0=factorFor(nowLv,false);
   const evalPasses=(dep,f,chainT)=>{passes.forEach(p=>{const tf=p.hp?p.hp.t:p.t;p.eta=dep+offset(tf,f,chainT,20)*1000;p.c=p.grid?cond(p.grid,p.eta,p.wxp,p.now?p.now.lv:0):null;
-   const cur=p.now?p.now.lv:null;const hrs=(p.eta-Date.now())/H;const far=hrs>24;if(p.c&&far)p.c=cond(p.grid,p.eta,p.wxp,0);const imp=implied(p.c,far?0:cur);p.far=far;
-   let carry=0,cw='';if(cur!=null&&cur>=4){carry=hrs<=8?cur:hrs<=24?2:0;cw=hrs<=8?'Closed or held right now':hrs<=24?'Closed right now; if it reopens, expect chain controls':'Closed or held today, which says little about your date';}
-   else if(cur!=null){const snowMore=(p.c&&(p.c.snowSince||0)>=0.5);carry=hrs<=24?cur:0;cw=cur>0&&hrs<=24?(snowMore?lvName(cur)+' is in effect now and more snow is coming':lvName(cur)+' is in effect now. Without new snow it may be lifted before you cross, but plan for it'):cur>0?'Today’s '+lvName(cur)+' isn’t counted, because your trip is more than a day away':'';}
-   p.imp=(cur>0&&imp.lv!=null&&imp.lv<carry)?{lv:imp.lv,why:''}:imp;p.carry=carry;p.carryWhy=cw;p.plan=p.nv&&cur==null?imp.lv:Math.max(imp.lv==null?0:imp.lv,carry);if(imp.lv==null&&(cur==null||far))p.plan=null;});};
+   const cur=p.now?p.now.lv:null;const hrs=(p.eta-Date.now())/H;const far=hrs>24;if(p.c&&far)p.c=cond(p.grid,p.eta,p.wxp,0);p.far=far;
+   p.o=outlook(p,p.eta,cur);p.em=p.o&&p.o.c;p.plan=p.o?p.o.plan:(!far&&cur!=null?Math.min(cur,3):null);if(cur!=null&&cur>=4&&hrs<=8)p.plan=cur;});};
   evalPasses(inp.dep,f0,null);
   const planOf=()=>{let pl=null;passes.forEach(p=>{if(p.plan!=null&&(pl==null||p.plan>pl))pl=p.plan;});return pl;};
   let plan=planOf();
-  const worstWx=()=>{const cs=passes.map(p=>p.c).filter(Boolean);if(!cs.length)return null;return{T:Math.min(...cs.map(c=>c.T)),snow12:Math.max(...cs.map(c=>c.snow12||0)),ice:Math.max(...cs.map(c=>c.ice))};};
+  const worstWx=()=>{const cs=passes.map(p=>p.c||p.em).filter(Boolean);if(!cs.length)return null;return{T:Math.min(...cs.map(c=>c.T)),snow12:Math.max(...cs.map(c=>c.snow12||0)),ice:Math.max(...cs.map(c=>c.ice))};};
   let rk=rankCars(R.cars,plan,worstWx(),inp.party,inp.gear);
   const chainOnFor=x=>x&&x.vd.req==='on'&&x.vd.v!=='no';
-  const firstChainT=()=>{const pts=on.filter(c=>c.out&&c.lv!=null&&c.lv>=1);return pts.length?pts[0].t:(passes.find(p=>p.plan>=1)||{}).t??null;};
+  const firstChainT=()=>{const pts=inp.dep-Date.now()>864e5?[]:on.filter(c=>c.out&&c.lv!=null&&c.lv>=1);return pts.length?pts[0].t:(passes.find(p=>p.plan>=1)||{}).t??null;};
   const snowyAny=passes.some(p=>p.c&&((p.c.snow12||0)>0.2||p.c.ice>=1));
   const f1=factorFor(plan,snowyAny);const chainT=chainOnFor(rk.rec)||(!R.cars.length&&plan>=1)?firstChainT():null;
   evalPasses(inp.dep,f1,chainT);plan=planOf();rk=rankCars(R.cars,plan,worstWx(),inp.party,inp.gear);
@@ -887,7 +985,10 @@ async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){sh
      const s=Math.min(rate,2)*4+(c.dark?1.2:0)+c.ice*1.1+((c.gust||0)>=45?1:(c.gust||0)>=30?0.4:0)+(c.T<=20?0.5:0);if(s>=sc){sc=s;detail={p,eta,c};}});
     if(detail)cands.push({k,dep,score:sc+(k>0?0.3:0.2)*Math.abs(k),raw:sc,detail});}
    const base=cands.find(c=>c.k===0);const best=cands.slice().sort((a,b)=>a.score-b.score)[0];R.leave={cands,base,best:(base&&best&&best!==base&&base.score-best.score>=0.9)?best:base||best};}
+  if(inp.retDep){const T=route.tcum[route.tcum.length-1];passes.forEach(p=>{const tf=p.hp?p.hp.t:p.t;p.retEta=inp.retDep+(T-tf)*1000*1.3;});}
+  {const w=passes.filter(p=>p.wxp);R.out=w.length?judge(w,w.map(p=>p.eta),p=>p.now?p.now.lv:null):null;R.back=w.length&&inp.retDep?judge(w,w.map(p=>p.retEta),p=>p.back?p.back.lv:null):null;R.days=dayTable(R);R.alt=null;}
   R.extra=null;R.extraPending=districts.size>0;R.finished=Date.now();prog('think','done');S=R;render();if(tab==='cameras')renderRouteCams();
+  if(R.out&&(R.out.skip||chanceOf(R,R.out)>=.5))altRoute(R).then(x=>{R.alt=x;if(S===R&&x)renderOutlook(R);}).catch(()=>{});
   extraP.then(x=>{R.extra=x;R.extraPending=false;if(S===R)renderPass(R);});
   setTimeout(()=>{$('#prog').hidden=true;},600);collapseTrip(true);
  }catch(e){console.error(e);showErr(e.message||String(e));$('#prog').hidden=true;S=null;$('#idle').hidden=false;$('#view-planner').classList.remove('hastrip');$('#heroT').textContent='Can you make it up the mountain?';$('#heroP').textContent='Live chain controls, the forecast at the pass, and which of your cars to take.';loadPasses();}
@@ -902,15 +1003,16 @@ function render(){const R=S;if(!R)return;const inp=R.inp;const rk=R.rk;const rec
  let cls,big,sub;const passTxt=P?(P.generic?P.name:P.name+' ('+P.hwy+')'):'your route';
  if(!P&&!R.on.length){cls='v-go';big='NO MOUNTAIN PASS';sub='This route doesn’t cross a known Sierra pass or any Caltrans chain-control point.';}
  else if(closedNow&&(P&&P.plan>=4)){cls='v-no';big='ROAD CLOSED NOW';sub=esc(title(R.now.name))+' on '+esc(R.now.route)+' is '+(R.now.lv>=5?'closed':'holding traffic')+' as of '+esc(fWhen(R.now.since))+'. Don’t leave until it reopens.';}
- else if(plan==null&&P&&P.far){cls='v-unk';big='TOO EARLY TO CALL';sub='The National Weather Service forecast doesn’t reach '+esc(tripDay)+' yet. Check again within a week of your trip.';}
- else if(!R.cars.length){cls=plan==null?'v-unk':plan>=1?'v-chain':'v-go';big=plan==null?'CAN’T VERIFY':plan>=1?'CHAINS LIKELY ('+lvName(plan)+')':'NO CHAINS EXPECTED';sub='Plan for '+esc(lvName(plan))+' on '+esc(passTxt)+'. Add your cars to get a verdict for each one.';}
+ else if(R.out&&(R.out.skip||R.back&&R.back.skip)){const o=R.out.skip?R.out:R.back,home=!R.out.skip;cls='v-no';big='SKIP THIS DAY';sub=(home?'The drive home is the problem. ':'')+(o.warn?'A '+esc(o.warn.a.event)+' covers '+esc(o.warn.p.name)+' when you’d cross. ':pc5(o.cum[3]).replace(/^./,x=>x.toUpperCase())+' chance of R-3 or a closure on '+esc(o.worst.p.name)+'. ')+(function(){const d=pickDay(R);return d?esc(fD(d.dep))+' looks better.':'Your car may be legal, but the road isn’t safe.';})();}
+ else if(plan==null&&P&&P.far){cls='v-unk';big='TOO EARLY TO CALL';sub='Forecasts don’t reach '+esc(tripDay)+' yet. They cover about 15 days ahead, so check again closer to your trip.';}
+ else if(!R.cars.length){cls=plan==null?'v-unk':plan>=1?'v-chain':'v-go';big=plan==null?'CAN’T VERIFY':plan>=1?'CHAINS LIKELY ('+lvName(plan)+')':'CHAINS UNLIKELY';sub='Most likely '+(plan?esc(lvName(plan)):'no chain controls')+' on '+esc(passTxt)+'. Add your cars to get a verdict for each one.';}
  else if(!rec){cls='v-no';big='DON’T DRIVE';sub='None of your cars is safe or legal for '+esc(lvName(plan))+' on '+esc(passTxt)+'.';}
- else{cls=rec.vd.v==='chain'?'v-chain':'v-go';big=rec.vd.label;const fc=R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);sub='Take the <b>'+esc(carName(rec.v))+'</b>. Plan for <b>'+esc(lvName(plan))+'</b> on '+esc(passTxt)+'. '+(rec.vd.req==='on'?'Chains go on'+(fc?' at '+esc(title(fc.name)):' at the first control point')+'.':plan>=1?'Chains must be in the car.':'Carry chains anyway.')+(rk.capNote?' '+esc(rk.capNote):'');}
+ else{cls=rec.vd.v==='chain'?'v-chain':'v-go';big=rec.vd.label;const fc=P&&P.far?null:R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);sub='Take the <b>'+esc(carName(rec.v))+'</b>. '+(plan?'Most likely <b>'+esc(lvName(plan))+'</b> on '+esc(passTxt):'Most likely no chain controls on '+esc(passTxt))+'. '+(rec.vd.req==='on'?'Chains go on'+(fc?' at '+esc(title(fc.name)):' at the first control point')+'.':plan>=1?'Chains must be in the car.':'Carry chains anyway.')+(rk.capNote?' '+esc(rk.capNote):'');}
  if(R.ccErr&&!(closedNow)){cls=cls==='v-go'?'v-unk':cls;}
- const tags=[];tags.push(R.ccErr?'Caltrans unreachable: forecast only':'Live Caltrans status');if(P&&P.c)tags.push('Forecast for '+fT(P.eta)+' crossing');if(closedNow)tags.push('Closed right now');if(P)(P.alerts||[]).filter(a=>/warning/i.test(a.event)&&P.eta<Date.parse(a.ends||a.expires)&&P.eta>=Date.parse(a.onset||a.effective)).slice(0,1).forEach(a=>{tags.push(esc(a.event)+' when you cross');});if(R.errs.length)tags.push('Some data missing');
+ const tags=[];tags.push(R.ccErr?'Caltrans unreachable: forecast only':P&&P.far?'Forecast only: too far out for live status':'Live Caltrans status');if(R.out)tags.push(conf(inp.dep));if(P&&P.c)tags.push('Forecast for '+fT(P.eta)+' crossing');if(closedNow)tags.push('Closed right now');if(P)(P.alerts||[]).filter(a=>/warning/i.test(a.event)&&P.eta<Date.parse(a.ends||a.expires)&&P.eta>=Date.parse(a.onset||a.effective)).slice(0,1).forEach(a=>{tags.push(esc(a.event)+' when you cross');});if(R.errs.length)tags.push('Some data missing');
  const v=$('#verdict');v.className='verdict '+cls;v.hidden=false;
- v.innerHTML='<div class="sign"><div class="v-kick">'+esc(tripDay)+' · '+esc(R.dest.name||R.dest.label)+'</div><div class="v-big">'+big+'</div><div class="v-sub">'+sub+'</div><div class="v-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
- renderPass(R);renderProfile(R);renderWx(R);renderLeave(R);renderCars(R);renderCheck(R);renderSources(R);tick();}
+ v.innerHTML='<div class="sign"><div class="v-kick">'+esc(tripDay)+' · '+esc(R.dest.name||R.dest.label)+'</div><div class="v-row"><div><div class="v-big">'+big+'</div><div class="v-sub">'+sub+'</div></div>'+(R.out&&big!=='ROAD CLOSED NOW'?'<div class="v-pct"><b>'+pcs(chanceOf(R,R.out))+'</b><span>chance of '+(R.rk.rec?'needing chains on the '+esc(shortName(R.rk.rec.v)):'chain controls')+'</span></div>':'')+'</div><div class="v-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
+ renderOutlook(R);renderPass(R);renderProfile(R);renderWx(R);renderLeave(R);renderCars(R);renderCheck(R);renderSources(R);tick();}
 
 function ccRow(c){return'<div class="cc"><span class="n">'+esc(title(c.name))+' <span class="meta">· '+esc(c.route)+' '+esc(c.dir)+'bound</span></span><span class="pill '+lvCls(c.lv)+'">'+esc(c.code)+'</span><span class="w">'+(c.info?esc(c.info)+' · ':'')+'Since '+esc(fWhen(c.since))+' · '+ft(c.elev)+' ft'+(c.out?'':' · return direction')+'</span></div>';}
 function renderPass(R){const el=$('#pass');const P=R.primary;el.hidden=false;
@@ -920,7 +1022,7 @@ function renderPass(R){const el=$('#pass');const P=R.primary;el.hidden=false;
  if(R.ccErr)h+='<div class="note bad">Couldn’t reach Caltrans ('+esc(R.ccErr)+'). Chain status is unknown, not clear. Check QuickMap before you go.</div>';
  else if(P.nv&&!now)h+='<div class="note warn">This is a Nevada road. Caltrans doesn’t report it, so check <a href="https://www.nvroads.com/" target="_blank" rel="noopener">NV Roads (511)</a>.</div>';
  else{const c=lvCls(now?now.lv:null);h+='<div class="status"><div class="meta">Right now, per Caltrans</div><div class="big '+c+'">'+esc(now?(now.lv===0?'No chain controls':now.code):'Not reported')+'</div><div class="meta" style="margin-top:4px">'+esc(now&&now.lv?(LV_TXT[now.lv]||now.desc||''):now&&now.lv===0?'Nothing posted on your side of the pass':'')+'</div><div class="meta" style="margin-top:6px">'+(now?(now.lv===0?'Last change ':'Since ')+'<b class="tn">'+esc(fWhen(now.since))+'</b> at '+esc(title(now.name))+' · ':'')+'Caltrans feed updated '+esc(fT(R.cc.newest||R.cc.at))+'</div></div>';
-  h+='<div class="status"><div class="meta">Plan for, when you cross at <b>'+esc(P.eta?fDT(P.eta):'')+'</b></div><div class="big '+lvCls(P.plan)+'">'+esc(lvName(P.plan))+'</div><div class="meta" style="margin-top:4px">'+esc([P.imp&&P.imp.why,P.carryWhy].filter(Boolean).join('. '))+'. Forecast-based: re-check before you leave.</div></div>';}
+  h+='<div class="status"><div class="meta">Our call for when you cross, <b>'+esc(P.eta?fDT(P.eta):'')+'</b></div><div class="big '+lvCls(P.plan)+'">'+esc(P.plan===0?'No chain controls':lvName(P.plan))+'</div>'+(P.o?'<div class="bars">'+['None','R-1','R-2','R-3 or closed'].map((n,i)=>'<span>'+n+'</span><i><u class="b'+i+'" style="width:'+Math.round(P.o.P[i]*100)+'%"></u></i><b class="tn">'+pcs(P.o.P[i])+'</b>').join('')+'</div>':'<div class="meta">No forecast for that date yet.</div>')+(P.far?'<div class="meta" style="margin-top:6px">Today’s status isn’t counted, because your trip is more than a day away.</div>':'')+'</div>';}
  if(R.cc&&R.cc.failed.length)h+='<div class="note warn">Caltrans district '+R.cc.failed.join(', ')+' feed didn’t answer, so some control points may be missing.</div>';
  const ex=R.extra;const lcs=ex?ex.lcs.filter(x=>!P||Math.abs(x.km-P.km)<90):[];const cms=ex?ex.cms:[];
  lcs.forEach(x=>{h+='<div class="note '+(x.active||x.flagged?'bad':'warn')+'"><b>'+esc(x.type)+' closure'+(x.work?' · '+esc(x.work):'')+'</b> on '+esc(x.route)+' near '+esc(x.name)+(x.endName&&x.endName!==x.name?' to '+esc(x.endName):'')+'. '+(x.active?'In effect now. ':'')+esc(fDT(x.start))+(x.end?' to '+esc(fDT(x.end)):' until further notice')+'.</div>';});
@@ -952,6 +1054,7 @@ function tile(k,v,s,cls){return'<div class="t"><div class="k">'+esc(k)+'</div><d
 function renderWx(R){const el=$('#weather');el.hidden=false;const P=R.primary;let h='<h2>Weather at the crossing</h2>';
  if(!P){h+='<div class="meta">No pass on this route.</div>';}
  else if(!P.grid){h+='<div class="note bad">Couldn’t get the NWS forecast for the pass'+(P.gridErr?' ('+esc(P.gridErr)+')':'')+'. Verdicts use live Caltrans status only.</div>';}
+ else if(!P.c&&P.o&&P.o.n){const o=P.o;h+='<div class="meta">Around <b>'+esc(fDT(P.eta))+'</b>. Too far out for the National Weather Service, so these are ranges from '+ENS_RUNS+'.</div><div class="wx">'+tile('Temp when you cross','<span class="tn">'+Math.round(o.c.T)+'°F</span>',Math.round(o.Tlo)+' to '+Math.round(o.Thi)+'°F')+tile('Snow in the day before','<span class="tn">'+inch(o.c.snow24)+'</span>',inch(o.lo)+' to '+inch(o.hi))+'</div>';}
  else if(!P.c){h+='<div class="note warn">NWS hasn’t published a forecast for '+esc(fDT(P.eta))+' yet (it covers about 7 days). Verdicts use live Caltrans status only.</div>';}
  else{const c=P.c;const iceTxt=['Low','Moderate','High'][c.ice];const iceCls=['ice-low','ice-mod','ice-high'][c.ice];
   h+='<div class="meta">'+esc(P.generic?P.name:P.name)+(P.hp?' · near '+ft(P.hp.ft)+' ft on your route':'')+' · you cross around <b>'+esc(fDT(P.eta))+'</b>'+(c.dark?' (before full daylight)':'')+'</div><div class="wx">'+
@@ -984,14 +1087,14 @@ function renderLeave(R){const el=$('#leave');el.hidden=false;const inp=R.inp;con
  const same=dep===inp.dep;const tA=t=>dep+R.offset(t)*1000;
  h+='<div class="when tn">'+esc(fT(dep))+'</div><div class="meta">'+esc(fD(dep))+' · '+(same?'as you planned':'instead of '+esc(fT(inp.dep)))+'</div>';
  if(why.length)h+='<ul class="why">'+why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>';
- const ev=[['Leave '+((R.origin.label||'').split(',')[0]||'home'),dep,'']];const firstC=R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);
+ const ev=[['Leave '+((R.origin.label||'').split(',')[0]||'home'),dep,'']];const firstC=R.inp.dep-Date.now()>864e5?null:R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);
  if(firstC)ev.push(['Chain control starts ('+title(firstC.name)+', '+firstC.code+')',tA(firstC.t),'chainpt']);
  R.passes.forEach(p=>ev.push([p.generic?p.name:p.name+' area',tA(p.hp?p.hp.t:p.t),'']));ev.push(['Arrive '+(R.dest.name||'resort'),dep+R.planDur*1000,'']);ev.sort((a,b)=>a[1]-b[1]);
  h+='<div class="tl">'+ev.map(e=>'<div class="e '+e[2]+'"><span class="x">'+esc(e[0])+'</span><span class="y tn">'+esc(fT(e[1]))+'</span></div>').join('')+'</div>';
  h+='<div class="meta" style="margin-top:8px">'+dur(R.freeDur)+' on clear roads; this plan adds '+dur(Math.max(0,R.planDur-R.freeDur))+' for '+(R.plan>=1?'chain-control speeds':'mountain conditions')+(R.chainT!=null?' and 20 min to put chains on':'')+'. Traffic and stops not included.</div>';
  el.innerHTML=h;}
 
-function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='<h2>Your cars</h2><div class="meta">Verdicts for '+esc(lvName(R.plan))+', '+R.inp.party+' '+(R.inp.party===1?'person':'people')+' with '+esc({day:'day gear',overnight:'overnight bags',light:'light gear'}[R.inp.gear])+'.</div>';
+function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='<h2>Your cars</h2><div class="meta">Verdicts for '+esc(R.plan==null?'your trip':R.plan===0?'no chain controls':lvName(R.plan))+', '+R.inp.party+' '+(R.inp.party===1?'person':'people')+' with '+esc({day:'day gear',overnight:'overnight bags',light:'light gear'}[R.inp.gear])+'.</div>';
  if(!rk.list.length){h+='<div class="empty" style="margin-top:12px">No cars yet. Add yours to get a GO / CHAINS / DON’T verdict for each.<div class="acts" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-open-garage>Add a car</button><button class="btn" type="button" data-samples>Try sample cars</button></div></div>';el.innerHTML=h;return;}
  if(rk.capNote)h+='<div class="note warn">'+esc(rk.capNote)+'</div>';
  rk.list.forEach(x=>{const v=x.v,early=R.plan==null&&R.primary&&R.primary.far,vd=early?{...x.vd,v:'early',label:'TOO EARLY',req:'carry',why:'',flags:[]}:x.vd,ch=x.chain;const isRec=!early&&rk.rec===x;const li=[];
@@ -999,16 +1102,17 @@ function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='
   if(vd.v!=='no'){li.push(vd.req==='on'?'<b>Chains ON</b> at the control point, on the '+esc(driveWheels(v))+'.':vd.req==='carry'&&R.plan>=1?'<b>Chains carried</b> (required in chain control). If CHP asks, they go on the '+esc(driveWheels(v))+'.':'<b>Carry chains</b> anyway. Controls can start without warning.');}
   li.push(ch.ok?'Chains for '+esc(ch.size)+': <b>'+esc(ch.name)+'</b> (Class S cable). Test-fit at home first.':esc(ch.msg));
   li.push((x.fits?'Fits':'<span class="flag">Doesn’t fit</span>')+' your group: room for '+x.cap+' with gear'+(v.cap?'':' (rule of thumb)')+'.');
+  if(R.out&&vd.v!=='no')li.unshift('<b>'+pc5(carChance(v,R.out.cum)).replace(/^./,x=>x.toUpperCase())+' chance</b> of needing chains on going up'+(R.back?', '+pc5(carChance(v,R.back.cum))+' coming home':'')+'.');
   vd.flags.forEach(f=>li.push('<span class="flag">'+esc(f)+'</span>'));
-  h+='<div class="car'+(isRec?' rec':'')+'"><div class="hd"><div>'+(isRec?'<span class="recbadge">Take this one</span>':'')+'<div class="nm">'+esc(carName(v))+(v.trim?' '+esc(v.trim):'')+'</div><div class="sp">'+esc([v.drive,v.tire,{winter:'winter tires','all-season':'all-season'+(v.ms?' M+S':''),summer:'summer tires'}[v.tireType],v.rack?'roof rack':''].filter(Boolean).join(' · '))+'</div></div><div class="vp '+vd.v+'">'+esc(vd.label)+'</div></div><ul>'+li.map(l=>'<li>'+l+'</li>').join('')+'</ul></div>';});
+  h+='<div class="car'+(isRec?' rec':'')+'"><div class="hd"><div>'+(isRec?'<span class="recbadge">Take this one</span>':'')+'<div class="nm">'+esc(carName(v))+(v.trim?' '+esc(v.trim):'')+'</div><div class="sp">'+esc([v.drive,v.tire,{winter:'winter tires','all-season':'all-season'+(v.ms?' M+S':''),summer:'summer tires'}[v.tireType],v.rack?'roof rack':''].filter(Boolean).join(' · '))+'</div></div><div class="vp '+vd.v+'">'+esc((R.out&&R.out.skip&&vd.v!=='no'?'LEGAL, BUT SKIP':vd.label))+'</div></div><ul>'+li.map(l=>'<li>'+l+'</li>').join('')+'</ul></div>';});
  el.innerHTML=h;}
 
 function checklist(R){const P=R.primary,rec=R.rk.rec,inp=R.inp;const items=[];const dep=R.leave&&R.leave.best?R.leave.best.dep:inp.dep;
- const vb=$('#verdict .v-big');items.push(['Verdict',(vb?vb.textContent:'')+(rec&&!(R.plan==null&&P&&P.far)?': take the '+carName(rec.v):'')]);
+ const vb=$('#verdict .v-big');items.push(['Verdict',(vb?vb.textContent:'')+(R.out?' ('+pc5(chanceOf(R,R.out))+' chance of '+(rec?'needing chains on':'chain controls')+')':'')+(rec&&!(R.plan==null&&P&&P.far)?': take the '+carName(rec.v):'')]);
  const early=R.plan==null&&P&&P.far;if(rec&&!early)items.push(['Car',carName(rec.v)+(rec.v.trim?' '+rec.v.trim:'')+' · '+rec.v.drive+' · room for '+rec.cap+(rec.fits?'':' (short '+(inp.party-rec.cap)+')')+(R.rk.capNote?'. '+R.rk.capNote:'')]);
  if(rec){const ch=rec.chain;items.push(['Chains',(early?'Bring them; too early to say if you’ll need them':rec.vd.req==='on'?'ON at the control point':rec.vd.req==='carry'&&R.plan>=1?'Carried (required)':'Carry, just in case')+' · '+(ch.ok?ch.name+' for '+ch.size:ch.msg)+' · on the '+driveWheels(rec.v)]);items.push(['Test-fit','Install the chains once in the driveway tonight, then pack them with gloves, a headlamp and something to kneel on']);}
  else if(R.plan>=1)items.push(['Chains','Bring chains that fit your tires. Under '+lvName(R.plan)+' most cars need them']);
- items.push(['Leave',fDT(dep)+' · arrive about '+fT(dep+R.planDur*1000)]);
+ items.push(['Leave',fDT(dep)+' · arrive about '+fT(dep+R.planDur*1000)]);if(R.back)items.push(['Drive home',fDT(inp.retDep)+' · '+pc5(chanceOf(R,R.back))+' chance of '+(rec?'needing chains on':'chain controls')+'. Re-check before you head down']);
  if(P)items.push(['Pass status',(P.name)+' ('+(P.hwy||'')+'): '+(R.ccErr?'Caltrans unreachable':P.now?(P.now.lv===0?'no chain controls':P.now.code)+' since '+fWhen(P.now.since):P.nv?'Nevada road, check NV 511':'not reported')+' · checked '+fT(R.finished)+' '+fDs(R.finished)]);
  if(P&&P.c)items.push(['Forecast at the pass',Math.round(P.c.T)+'°F at '+fT(P.eta)+', '+inch(P.c.snow12)+' new snow, ice risk '+['low','moderate','high'][P.c.ice]]);
  items.push(['Before you go','Full tank before the mountains, washer fluid, ice scraper, warm layers, water and snacks, phone charged']);
@@ -1027,7 +1131,7 @@ function renderSources(R){const el=$('#sources');el.hidden=false;const r=[];
  if(R.extra)r.push('<b>Signs and closures</b>: Caltrans message-sign and lane-closure feeds, fetched '+esc(fT(R.extra.at))+'.'+(R.extra.failed.length?' Missing: '+esc(R.extra.failed.join(', '))+'.':''));
  const grids=[...new Map(R.passes.filter(p=>p.grid).map(p=>[p.grid.key,{...p.grid,lab:'Pass forecast ('+(p.generic?p.name:p.name)+')'}])).values()];if(R.destGrid&&!grids.some(g=>g.key===R.destGrid.key))grids.push({...R.destGrid,lab:'Resort forecast'});
  grids.forEach(g=>r.push('<b>'+esc(g.lab)+'</b>: NWS '+esc(g.office)+' gridpoint near '+esc(g.city||'')+' ('+ft(g.elevFt||0)+' ft), issued '+esc(fWhen(g.upd))+'. <a href="'+esc(g.link)+'" target="_blank" rel="noopener">NWS page</a>'));
- r.push('<b>Chain sizes</b>: Peerless Super Z6 fitment chart. Always confirm on the package before buying.');
+ if(R.out&&R.out.worst.n)r.push('<b>Chance of chains</b>: '+ENS_RUNS+' (Open-Meteo), each scored with our snow-to-chain-level rules.');r.push('<b>Chain sizes</b>: Peerless Super Z6 fitment chart. Always confirm on the package before buying.');
  el.innerHTML='<h2 style="font-size:17px">Where this comes from</h2>'+r.map(x=>'<div class="r">'+x+'</div>').join('');}
 
 function tick(){const f=$('#fresh');if(!S){return;}const age=(Date.now()-S.finished)/60000;f.className='fresh '+(age>90?'stale':age>30?'old':'ok');$('#freshTxt').innerHTML='<span class="wide">Checked </span><span class="nw">'+esc(fT(S.finished))+'</span><br><span class="nw">'+esc(ago(S.finished))+'</span>';$('#verdict').classList.toggle('stale',age>90);}
@@ -1045,11 +1149,11 @@ function gCount(){const n=cars().length;$('#gCount').textContent=n?'('+n+')':'';
 function renderGarage(){const list=cars();$('#gList').innerHTML=list.length?list.map(v=>'<div class="gi"><div class="t"><b>'+esc(carName(v))+'</b> '+esc(v.trim||'')+'<small>'+esc([v.drive,v.tire,v.tireType,'SAE '+({S:'S',U:'U',W:'W',unknown:'?',none:'no chains'})[v.sae],'fits '+(v.cap||defCap(v))+' w/ gear',v.rack?'rack':''].filter(Boolean).join(' · '))+'</small></div><button class="btn sm" type="button" data-edit="'+esc(v.id)+'">Edit</button><button class="btn sm ghost" type="button" data-del="'+esc(v.id)+'">Delete</button></div>').join(''):'<div class="empty">No cars yet.<div class="acts" style="justify-content:center;margin-top:8px"><button class="btn sm" type="button" data-samples>Load 3 sample cars</button></div></div>';
  $('#gJson').value=JSON.stringify(list,null,1);gCount();}
 function openGarage(add){renderGarage();showForm(add?{}:null);const d=$('#garage');if(!d.open){try{d.showModal();}catch(e){d.setAttribute('open','');}}}
-function capHint(){const f=$('#vForm');const v={body:f.body.value,rack:f.rack.checked};$('#capHint').textContent='Leave blank to use the rule of thumb: '+defCap(v)+' for a '+BODY[v.body]+(v.rack?' with a roof rack':' without a rack')+'.';f.cap.placeholder=String(defCap(v));$('#msRow').hidden=f.tireType.value!=='all-season';}
+function capHint(){const f=$('#vForm');const v={body:f.body.value,rack:f.rack.checked};$('#capHint').textContent='People who fit: leave blank to use the rule of thumb, '+defCap(v)+' for a '+BODY[v.body]+(v.rack?' with a roof rack':' without a rack')+'.';f.cap.placeholder=String(defCap(v));$('#msRow').hidden=f.tireType.value!=='all-season';}
 function showForm(v){const f=$('#vForm');editing=v;f.hidden=!v;$('#gList').hidden=!!v;$('#gListActs').hidden=!!v;$('#gTools').hidden=!!v;$('#gTitle').textContent=v?(v.id?'Edit car':'Add a car'):'My garage';
- if(v){f.reset();['year','make','model','trim','tire','cap'].forEach(k=>f[k].value=v[k]||'');f.body.value=v.body||'sedan';f.drive.value=v.drive||'FWD';f.tireType.value=v.tireType||'all-season';f.sae.value=v.sae||'S';f.ms.checked=!!v.ms;f.rack.checked=!!v.rack;capHint();setTimeout(()=>f.make.focus(),50);}}
+ if(v){f.reset();['year','make','model','trim','tire','cap'].forEach(k=>f[k].value=v[k]||'');f.body.value=v.body||'sedan';f.drive.value=v.drive||'FWD';f.tireType.value=v.tireType||'all-season';f.sae.value=v.sae||'S';f.ms.checked=!!v.ms;f.rack.checked=!!v.rack;capHint();setTimeout(()=>f.drive.focus(),50);}}
 $('#vForm').addEventListener('input',e=>{if(['body','rack','tireType'].includes(e.target.name))capHint();});
-$('#vForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const tk=tireKey(f.tire.value);if(!tk){f.tire.setCustomValidity('Use the format 215/50R17');f.tire.reportValidity();return;}f.tire.setCustomValidity('');
+$('#vForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const tk=f.tire.value.trim()?tireKey(f.tire.value):{pretty:''};if(!tk){f.tire.setCustomValidity('Use the format 215/50R17');f.tire.reportValidity();return;}f.tire.setCustomValidity('');
  const v={id:editing.id||('c'+Date.now().toString(36)),year:f.year.value.trim(),make:f.make.value.trim(),model:f.model.value.trim(),trim:f.trim.value.trim(),body:f.body.value,drive:f.drive.value,tire:tk.pretty,tireType:f.tireType.value,ms:f.tireType.value==='all-season'&&f.ms.checked,sae:f.sae.value,rack:f.rack.checked,cap:f.cap.value?String(Math.max(1,Math.min(9,parseInt(f.cap.value,10)))):''};
  const list=cars();const i=list.findIndex(x=>x.id===v.id);if(i>=0)list[i]=v;else list.push(v);store.set('cars',list);showForm(null);renderGarage();rerank();loadChains();});
 $('#vForm').tire.addEventListener('input',e=>e.target.setCustomValidity(''));
@@ -1060,8 +1164,8 @@ $('#gList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
  if(ed)showForm(cars().find(x=>x.id===ed.dataset.edit));
  if(dl){if(dl.dataset.arm){store.set('cars',cars().filter(x=>x.id!==dl.dataset.del));renderGarage();rerank();}else{dl.dataset.arm='1';dl.textContent='Confirm delete';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.arm;dl.textContent='Delete';}},3000);}}});
 $('#gCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#gJson').value);$('#gMsg').textContent='Copied.';}catch(e){$('#gJson').select();$('#gMsg').textContent='Select-all is on; copy it manually.';}});
-$('#gImport').addEventListener('click',()=>{try{const a=JSON.parse($('#gJson').value);if(!Array.isArray(a)||a.some(v=>!v||!v.make||!v.tire))throw 0;store.set('cars',a.map(v=>({...v,id:v.id||('c'+Math.random().toString(36).slice(2,8))})));renderGarage();rerank();$('#gMsg').textContent='Garage replaced with '+a.length+' car(s).';}catch(e){$('#gMsg').textContent='That text isn’t a Powder Route garage.';}});
-function rerank(){if(!S)return;S.cars=cars();const ws=S.passes.map(p=>p.c).filter(Boolean);const wx=ws.length?{T:Math.min(...ws.map(c=>c.T)),snow12:Math.max(...ws.map(c=>c.snow12||0)),ice:Math.max(...ws.map(c=>c.ice))}:null;S.rk=rankCars(S.cars,S.plan,wx,S.inp.party,S.inp.gear);render();}
+$('#gImport').addEventListener('click',()=>{try{const a=JSON.parse($('#gJson').value);if(!Array.isArray(a)||a.some(v=>!v||!v.drive||!v.tireType))throw 0;store.set('cars',a.map(v=>({...v,id:v.id||('c'+Math.random().toString(36).slice(2,8))})));renderGarage();rerank();$('#gMsg').textContent='Garage replaced with '+a.length+' car(s).';}catch(e){$('#gMsg').textContent='That text isn’t a Powder Route garage.';}});
+function rerank(){if(!S)return;S.cars=cars();const ws=S.passes.map(p=>p.c||p.em).filter(Boolean);const wx=ws.length?{T:Math.min(...ws.map(c=>c.T)),snow12:Math.max(...ws.map(c=>c.snow12||0)),ice:Math.max(...ws.map(c=>c.ice))}:null;S.rk=rankCars(S.cars,S.plan,wx,S.inp.party,S.inp.gear);S.days=dayTable(S);render();}
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-garage]'))openGarage(true);if(e.target.closest('[data-samples]')){store.set('cars',SAMPLES.concat(cars().filter(c=>!c.id.startsWith('s'))));renderGarage();rerank();}if(e.target.closest('[data-recheck]'))run();});
 $('#garageBtn').addEventListener('click',()=>openGarage(false));
 
