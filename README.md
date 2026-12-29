@@ -2,7 +2,7 @@
 
 Can I drive to the ski resort tomorrow, which of my cars should I take, and what do I need before I leave?
 
-Open the app: https://uzihuynh.github.io/powder-route/
+Open the app: https://tahoepowderroute.com/
 
 ## What it does
 
