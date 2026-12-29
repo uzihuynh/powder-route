@@ -140,18 +140,15 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .stalebox{display:none;position:absolute;inset:6px;border-radius:15px;place-items:center;text-align:center;padding:16px;background:rgba(255,255,255,.9);color:var(--ink);font-weight:800;font-size:18px}
 .verdict.stale .stalebox{display:grid}
 </style>
-<section id="outlook" class="card" hidden></section>
-<div class="cols"><div class="colA"><section id="pass" class="card" hidden></section>
-<section id="profile" class="card" hidden>
-  <h2>The drive</h2>
-  <div class="meta" id="profMeta"></div>
-  <div id="routeNotes"></div>
-</section>
-<section id="weather" class="card" hidden></section>
-<section id="sources" class="card src" hidden></section></div><div class="colB"><section id="cars" class="card" hidden></section>
-<section id="charge" class="card" hidden></section>
-<section id="leave" class="card leave" hidden></section>
-<section id="check" class="card" hidden></section></div></div>
+<div id="heads"></div>
+<div class="cols"><div class="colA"><section id="outlook" class="card" hidden></section>
+<section id="cars" class="card" hidden></section></div>
+<div class="colB folds"><details class="fold" id="f-leave"><summary><b>Timing</b><span></span></summary><section id="leave" class="card leave" hidden></section></details>
+<details class="fold" id="f-pass"><summary><b>The pass</b><span></span></summary><section id="pass" class="card" hidden></section></details>
+<details class="fold" id="f-weather"><summary><b>Weather</b><span></span></summary><section id="weather" class="card" hidden></section></details>
+<details class="fold" id="f-charge"><summary><b>EV charging</b><span></span></summary><section id="charge" class="card" hidden></section></details>
+<details class="fold" id="f-check"><summary><b>Checklist</b><span></span></summary><section id="check" class="card" hidden></section></details>
+<details class="fold" id="f-sources"><summary><b>Route and sources</b><span></span></summary><section id="profile" class="card" hidden><h2>The drive</h2><div class="meta" id="profMeta"></div><div id="routeNotes"></div></section><section id="sources" class="card src" hidden></section></details></div></div>
 </div></div></div>
 <section class="view" id="view-passes" hidden>
   <div class="vh"><div><h1>Pass conditions</h1><p>Chain controls and closures on the ten Tahoe corridors, straight from Caltrans.</p></div><div class="upd"><span id="passUpd">Loading…</span><button class="btn sm" type="button" data-refresh="passes">Refresh</button></div></div>
@@ -370,7 +367,6 @@ dialog::backdrop{background:rgba(19,33,44,.45)}
 .plan .side,.plan .res,.colA,.colB{display:flex;flex-direction:column;gap:14px;min-width:0}
 .plan .trip,.plan .prog,.plan .err,.plan .verdict,.plan .card{margin-top:0}
 .trip h1{margin:0;font-size:22px;font-weight:900;line-height:1.2}
-@media(max-width:759px){.colA,.colB{display:contents}#pass{order:1}#profile{order:2}#weather{order:3}#leave{order:4}#cars{order:5}#charge{order:5}#check{order:6}#sources{order:7}}
 @media(min-width:760px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.res>.cols{display:grid}}
 @media(max-width:759px){.res>.cols{display:flex;flex-direction:column;gap:14px}}
 @media(min-width:1000px){
@@ -497,6 +493,15 @@ b,strong{font-weight:700}
 .strip button{flex:1 0 52px;border:2px solid transparent;border-radius:12px;padding:6px 2px;display:grid;font-size:13px;line-height:1.3;text-align:center;white-space:nowrap}.strip b{font-size:17px;font-weight:600}
 .strip .d0{background:#d9f0e2;color:#0f5c36}.strip .d1{background:#fdeccb;color:#5c3d00}.strip .d2{background:#ffc65c;color:#2b1d00}.strip .d3{background:#bd342c;color:#fff}
 .strip [aria-current]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}.strip button:hover{border-color:var(--ice)}
+.folds{background:var(--p1);border:1px solid var(--line);border-radius:16px;gap:0!important;overflow:hidden}
+.fold{margin:0}.fold+.fold{border-top:1px solid var(--line)}.fold:not(:has(>section:not([hidden]))),.folds:not(:has(section:not([hidden]))){display:none!important}
+.fold>summary{display:flex;align-items:baseline;gap:12px;min-height:58px;padding:17px 18px;color:var(--ink);font-size:16px;font-weight:400;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{font-weight:600;flex:none}.fold>summary span{margin-left:auto;text-align:right;color:var(--mute)}.fold>summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-1px)}.fold[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.fold>summary:hover{background:var(--p2)}.fold .card{border:0;border-radius:0;box-shadow:none;padding:0 18px 20px}.fold .card>h2:first-child,.fold .passhead h2{display:none}
+#heads{display:grid;gap:8px}#heads:empty{display:none}#heads .note{margin:0;font-size:15px}
+#outlook .lead{margin:10px 0 0;font-size:18px;line-height:1.45}#outlook .home{margin:8px 0 0;color:var(--mute)}
+.car{padding:12px 14px}.car .say1{margin:4px 0 0;font-size:15px;color:var(--mute)}.car details{margin-top:2px}.car ul{margin-top:4px}
+.stage .tripsum .t small{font-size:16px}.hastrip #heroP{display:none}.v-add{margin-top:14px;border-color:rgba(0,0,0,.3);background:rgba(255,255,255,.55)}
 .plugs{margin:12px 0 4px}.stop{margin-top:8px;padding:12px 14px;border-radius:12px;background:#dff1f2;color:#074b52}.stop b{display:block;font-size:18px}.passhead .btn{flex:none}
 .foot{background:var(--bg);padding:0 14px 6px}
 #view-planner .plan{display:block;margin-top:18px}#view-planner .res{gap:14px}
@@ -942,11 +947,13 @@ function renderOutlook(R){const el=$('#outlook');el.hidden=false;if(!R.passes.le
  if(b)r.push(['Drive home, '+fDT(R.inp.retDep),(b.skip&&!o.skip?'This is the bigger worry. ':'')+(b.warn?b.warn.a.event+' in effect as you cross. ':'')+roadTxt(b)+' '+pc5(chanceOf(R,b)).replace(/^./,x=>x.toUpperCase())+' chance of '+(R.rk.rec?'needing chains on':'chain controls')+'.']);
  const sug=[];const d=pickDay(R);if(d)sug.push('<b>'+esc(fD(d.dep))+'</b> looks better: '+pc5(Math.max(d.ch,d.bch))+' chance of '+who+(b?', counting the drive home':'')+'. <button class="btn sm" type="button" data-day="'+d.iso+'">Switch to '+esc(fDs(d.dep))+'</button>');
  else if(o.skip||b&&b.skip)sug.push('No clearly better day within a week either side. Check again tomorrow.');
- const L=R.leave;if(L&&L.best&&L.base&&L.best!==L.base&&!o.skip)sug.push('Leaving at <b>'+esc(fT(L.best.dep))+'</b> instead gives you a safer crossing. See “When to leave.”');
+ const L=R.leave;if(L&&L.best&&L.base&&L.best!==L.base&&!o.skip)sug.push('Leaving at <b>'+esc(fT(L.best.dep))+'</b> instead gives you a safer crossing. See “Timing.”');
  const A=R.alt;if(A)sug.push('Going over <b>'+esc(A.ps.map(p=>p.name+' ('+p.hwy+')').join(' and '))+'</b> looks safer: '+pc5(A.ch)+' chance of '+who+', about '+dur(A.r.dur)+' on clear roads instead of '+dur(R.freeDur)+'.');
- el.innerHTML='<div class="passhead"><h2>Our read</h2><span class="pill unk">'+esc(conf(R.inp.dep))+' · '+(daysOut(R.inp.dep)<1?'under a day':Math.round(daysOut(R.inp.dep))+' day'+(Math.round(daysOut(R.inp.dep))===1?'':'s'))+' out</span></div><dl class="read">'+r.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl>'+
-  (sug.length?'<div class="sug"><h3>Safer options</h3>'+sug.map(s=>'<p>'+s+'</p>').join('')+'</div>':'')+
-  '<div class="meta" style="margin-top:10px">Percentages are the chance of '+who+(b?', whichever way is worse':'')+'. They come from '+[o.worst.n?ENS_RUNS:'',o.worst.nws?'the National Weather Service forecast':'',daysOut(R.inp.dep)<1?'today’s Caltrans status':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1')+'. Turning snow into a chain level is our estimate, not a Caltrans prediction.</div>';}
+ const sn=snowTxt(o).split('. Most model'),more=[];if(sn[1])more.push(['Range','Most model'+sn[1]]);more.push(['What would change this',changeTxt(o)]);if(b)more.push(['Road on the way home',roadTxt(b)]);
+ el.innerHTML='<h2>What to expect</h2><p class="lead">'+esc(sn[0].replace(/\.$/,''))+'. '+esc(roadTxt(o))+'</p>'+
+  (b?'<p class="home">'+(b.skip&&!o.skip?'<b>The drive home is the bigger worry.</b> ':'')+(b.warn?esc(b.warn.a.event)+' in effect as you head home. ':'')+'Drive home: '+pc5(chanceOf(R,b))+' chance of '+(R.rk.rec?'needing chains on':'chain controls')+'.</p>':'')+
+  (sug.length?'<div class="sug">'+sug.slice(0,2).map((s,i)=>'<p'+(i?'':' style="margin-top:0"')+'>'+s+'</p>').join('')+'</div>':'')+
+  '<details><summary>Why we think so</summary><dl class="read">'+more.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl><div class="meta" style="margin-top:10px">Based on '+[o.worst.n?ENS_RUNS:'',o.worst.nws?'the National Weather Service forecast':'',daysOut(R.inp.dep)<1?'today’s Caltrans status':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1')+'. Turning snow into a chain level is our estimate, not a Caltrans prediction.</div></details>';if(S===R)foldSums(R);}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){$('#date').value=d.dataset.day;run();scrollTo({top:0});}});
 
 /* ---------- main run ---------- */
@@ -956,7 +963,7 @@ function prog(id,state){const box=$('#prog');box.hidden=false;if(!box.childEleme
 function showErr(msg){const e=$('#err');e.hidden=!msg;e.textContent=msg||'';}
 
 async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){showErr(e.message);return;}
- running=true;showErr('');$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination').replace(/ \(.*/,'');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
+ running=true;showErr('');$('#heads').innerHTML='';document.querySelectorAll('.fold').forEach(d=>d.open=false);$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination').replace(/ \(.*/,'');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
  ['verdict','outlook','pass','profile','weather','charge','leave','cars','check','sources'].forEach(id=>$('#'+id).hidden=true);
  const R={inp,errs:[],started:Date.now()};
  try{
@@ -1012,7 +1019,7 @@ async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){sh
   {const w=passes.filter(p=>p.wxp);R.out=w.length?judge(w,w.map(p=>p.eta),p=>p.now?p.now.lv:null):null;R.back=w.length&&inp.retDep?judge(w,w.map(p=>p.retEta),p=>p.back?p.back.lv:null):null;R.days=dayTable(R);R.alt=null;}
   R.extra=null;R.extraPending=districts.size>0;R.finished=Date.now();prog('think','done');S=R;render();if(tab==='cameras')renderRouteCams();
   if(R.out&&(R.out.skip||chanceOf(R,R.out)>=.5))altRoute(R).then(x=>{R.alt=x;if(S===R&&x)renderOutlook(R);}).catch(()=>{});
-  extraP.then(x=>{R.extra=x;R.extraPending=false;if(S===R)renderPass(R);});
+  extraP.then(x=>{R.extra=x;R.extraPending=false;if(S===R){renderPass(R);foldSums(R);}});
   setTimeout(()=>{$('#prog').hidden=true;drawScene();},600);collapseTrip(true);
  }catch(e){console.error(e);showErr(e.message||String(e));$('#prog').hidden=true;S=null;$('#idle').hidden=false;$('#view-planner').classList.remove('hastrip');drawScene();flakes();$('#heroT').textContent='Can you make it up the mountain?';$('#heroP').textContent='Live chain controls, the forecast at the pass, and which of your cars to take.';loadPasses();}
  finally{running=false;$('#runBtn').disabled=false;}}
@@ -1028,14 +1035,14 @@ function render(){const R=S;if(!R)return;const inp=R.inp;const rk=R.rk;const rec
  else if(closedNow&&(P&&P.plan>=4)){cls='v-no';big='ROAD CLOSED NOW';sub=esc(title(R.now.name))+' on '+esc(R.now.route)+' is '+(R.now.lv>=5?'closed':'holding traffic')+' as of '+esc(fWhen(R.now.since))+'. Don’t leave until it reopens.';}
  else if(R.out&&(R.out.skip||R.back&&R.back.skip)){const o=R.out.skip?R.out:R.back,home=!R.out.skip;cls='v-no';big='SKIP THIS DAY';sub=(home?'The drive home is the problem. ':'')+(o.warn?'A '+esc(o.warn.a.event)+' covers '+esc(o.warn.p.name)+' when you’d cross. ':pc5(o.cum[3]).replace(/^./,x=>x.toUpperCase())+' chance of R-3 or a closure on '+esc(o.worst.p.name)+'. ')+(function(){const d=pickDay(R);return d?esc(fD(d.dep))+' looks better.':'Your car may be legal, but the road isn’t safe.';})();}
  else if(plan==null&&P&&P.far){cls='v-unk';big='TOO EARLY TO CALL';sub='Forecasts don’t reach '+esc(tripDay)+' yet. They cover about 15 days ahead, so check again closer to your trip.';}
- else if(!R.cars.length){cls=plan==null?'v-unk':plan>=1?'v-chain':'v-go';big=plan==null?'CAN’T VERIFY':plan>=1?'CHAINS LIKELY ('+lvName(plan)+')':'CHAINS UNLIKELY';const tz=R.out&&R.out.cum[1]>=.35&&R.out.cum[1]<=.65;if(tz){cls='v-chain';big='COULD GO EITHER WAY';}sub=(tz?'Chain controls are close to a coin flip on ':'Most likely '+(plan?esc(lvName(plan)):'no chain controls')+' on ')+esc(passTxt)+'. Add your cars to get a verdict for each one.';}
+ else if(!R.cars.length){cls=plan==null?'v-unk':plan>=1?'v-chain':'v-go';big=plan==null?'CAN’T VERIFY':plan>=1?'CHAINS LIKELY ('+lvName(plan)+')':'CHAINS UNLIKELY';const tz=R.out&&R.out.cum[1]>=.35&&R.out.cum[1]<=.65;if(tz){cls='v-chain';big='COULD GO EITHER WAY';}sub='Over '+esc(passTxt)+'.<br><button class="btn sm v-add" type="button" data-open-garage>Add your car</button>';}
  else if(!rec){cls='v-no';big='DON’T DRIVE';sub='None of your cars is safe or legal for '+esc(lvName(plan))+' on '+esc(passTxt)+'.';}
- else{cls=rec.vd.v==='chain'?'v-chain':'v-go';big=rec.vd.label;if(R.out&&rec.vd.v==='go'&&carChance(rec.v,R.out.cum)>=.35){cls='v-chain';big='GO, BUT HAVE CHAINS READY';}const fc=P&&P.far?null:R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);sub='Take the <b>'+esc(carName(rec.v))+'</b>. '+(plan?'Most likely <b>'+esc(lvName(plan))+'</b> on '+esc(passTxt):'Most likely no chain controls on '+esc(passTxt))+'. '+(rec.vd.req==='on'?'Chains go on'+(fc?' at '+esc(title(fc.name)):' at the first control point')+'.':plan>=1?'Chains must be in the car.':'Carry chains anyway.')+(rk.capNote?' '+esc(rk.capNote):'');}
+ else{cls=rec.vd.v==='chain'?'v-chain':'v-go';big=rec.vd.label;if(R.out&&rec.vd.v==='go'&&carChance(rec.v,R.out.cum)>=.35){cls='v-chain';big='GO, BUT HAVE CHAINS READY';}const fc=P&&P.far?null:R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);sub='Take the <b>'+esc(carName(rec.v))+'</b>. '+(rec.vd.req==='on'?'Chains go on'+(fc?' at '+esc(title(fc.name)):' at the first control point')+'.':plan>=1?'Chains must be in the car.':'Carry chains anyway.')+(rk.capNote?' '+esc(rk.capNote):'');}
  if(R.ccErr&&!(closedNow)){cls=cls==='v-go'?'v-unk':cls;}
- const tags=[];tags.push(R.ccErr?'Caltrans unreachable: forecast only':P&&P.far?'Forecast only: too far out for live status':'Live Caltrans status');if(R.out)tags.push(conf(inp.dep));if(P&&P.c)tags.push('Forecast for '+fT(P.eta)+' crossing');if(closedNow)tags.push(R.now.lv>=5?'Closed right now':'Traffic held right now');if(P)(P.alerts||[]).filter(a=>/warning/i.test(a.event)&&P.eta<Date.parse(a.ends||a.expires)&&P.eta>=Date.parse(a.onset||a.effective)).slice(0,1).forEach(a=>{tags.push(esc(a.event)+' when you cross');});if(R.errs.length)tags.push('Some data missing');
+ const tags=[],soon=inp.dep-Date.now()<864e5;if(R.ccErr)tags.push('Caltrans unreachable: forecast only');if(R.out)tags.push(conf(inp.dep));if(closedNow&&soon)tags.push(R.now.lv>=5?'Closed right now':'Traffic held right now');if(P&&!(R.out&&R.out.warn))(P.alerts||[]).filter(a=>/warning/i.test(a.event)&&P.eta<Date.parse(a.ends||a.expires)&&P.eta>=Date.parse(a.onset||a.effective)).slice(0,1).forEach(a=>{tags.push(esc(a.event)+' when you cross');});if(R.errs.length)tags.push('Some data missing');
  const v=$('#verdict');v.className='verdict '+cls;v.hidden=false;
- v.innerHTML='<div class="sign"><div class="v-kick">'+esc(tripDay)+' · '+esc(R.dest.name||R.dest.label)+'</div><div class="v-row"><div><div class="v-big">'+big.toLowerCase().replace(/^./,x=>x.toUpperCase()).replace(/r-(\d)/g,'R-$1')+'</div><div class="v-sub">'+sub+'</div></div>'+(R.out&&big!=='ROAD CLOSED NOW'?'<div class="v-pct"><b>'+pcs(chanceOf(R,R.out))+'</b><span>chance of '+(R.rk.rec?'needing chains on the '+esc(shortName(R.rk.rec.v)):'chain controls')+'</span></div>':'')+'</div><div class="v-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
- renderOutlook(R);renderPass(R);renderProfile(R);renderWx(R);renderLeave(R);renderCars(R);chgSync(R);loadCharge(R);renderCharge(R);renderCheck(R);renderSources(R);tick();if(R.towns)drawScene();}
+ v.innerHTML='<div class="sign"><div class="v-row"><div><div class="v-big">'+big.toLowerCase().replace(/^./,x=>x.toUpperCase()).replace(/r-(\d)/g,'R-$1')+'</div><div class="v-sub">'+sub+'</div></div>'+(R.out&&big!=='ROAD CLOSED NOW'?'<div class="v-pct"><b>'+pcs(chanceOf(R,R.out))+'</b><span>chance of '+(R.rk.rec?'needing chains on the '+esc(shortName(R.rk.rec.v)):'chain controls')+'</span></div>':'')+'</div><div class="v-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
+ renderOutlook(R);renderPass(R);renderProfile(R);renderWx(R);renderLeave(R);renderCars(R);chgSync(R);loadCharge(R);renderCharge(R);renderCheck(R);renderSources(R);foldSums(R);tick();if(R.towns)drawScene();}
 
 function ccRow(c){return'<div class="cc"><span class="n">'+esc(title(c.name))+' <span class="meta">· '+esc(c.route)+' '+esc(c.dir)+'bound</span></span><span class="pill '+lvCls(c.lv)+'">'+esc(c.code)+'</span><span class="w">'+(c.info?esc(c.info)+' · ':'')+'Since '+esc(fWhen(c.since))+' · '+ft(c.elev)+' ft'+(c.out?'':' · return direction')+'</span></div>';}
 function renderPass(R){const el=$('#pass');const P=R.primary;el.hidden=false;
@@ -1074,7 +1081,7 @@ function renderWx(R){const el=$('#weather');el.hidden=false;const P=R.primary;le
   tile('Wind',c.wind!=null?'<span class="tn">'+Math.round(c.wind)+' mph</span>':'n/a',c.gust!=null?'Gusts '+Math.round(c.gust)+' mph':'')+
   tile('Conditions',esc((c.text||'n/a').split(', then ')[0]),c.pop!=null?'Chance of precip '+Math.round(c.pop)+'%':'')+
   tile('Sunrise at the pass','<span class="tn">'+esc(fT(c.sun.rise))+'</span>',c.lvl!=null?'Snow level ~'+ft(Math.round(c.lvl/100)*100)+' ft':'')+'</div>';
-  if(c.ice===2)h+='<div class="note warn">You hit the pass '+(c.dark?'in the dark ':'')+'at '+Math.round(c.T)+'°F on a '+(c.wet?'wet or snowy':'refrozen')+' road: expect black ice on shaded curves and bridges. See “When to leave.”</div>';}
+  if(c.ice===2)h+='<div class="note warn">You hit the pass '+(c.dark?'in the dark ':'')+'at '+Math.round(c.T)+'°F on a '+(c.wet?'wet or snowy':'refrozen')+' road: expect black ice on shaded curves and bridges. See “Timing.”</div>';}
  const al=[];R.passes.forEach(p=>(p.alerts||[]).forEach(a=>{if(!al.some(x=>x.id===a.id))al.push(a);}));
  al.filter(a=>!a.ends||Date.parse(a.ends)>R.inp.dep-6*H).slice(0,3).forEach(a=>{h+='<div class="alert"><b>'+esc(a.event)+'</b>'+(a.onset?' · '+esc(fDT(Date.parse(a.onset))):'')+(a.ends||a.expires?' to '+esc(fDT(Date.parse(a.ends||a.expires))):'')+(a.headline?'<div>'+esc(a.headline)+'</div>':'')+'</div>';});
  const dg=R.destGrid;if(dg){const arr=R.arrive;const T=at(dg.temp,arr);const sn=sumOver(dg.snow,R.inp.dep,arr+8*H);
@@ -1104,9 +1111,8 @@ function renderLeave(R){const el=$('#leave');el.hidden=false;const inp=R.inp;con
  h+='<div class="meta" style="margin-top:8px">'+dur(R.freeDur)+' on clear roads; this plan adds '+dur(Math.max(0,R.planDur-R.freeDur))+' for '+(R.plan>=1?'chain-control speeds':'mountain conditions')+(R.chainT!=null?' and 20 min to put chains on':'')+'. Traffic and stops not included.</div>';
  el.innerHTML=h;}
 
-function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='<h2>Your cars</h2><div class="meta">Verdicts for '+esc(R.plan==null?'your trip':R.plan===0?'no chain controls':lvName(R.plan))+', '+R.inp.party+' '+(R.inp.party===1?'person':'people')+' with '+esc({day:'day gear',overnight:'overnight bags',light:'light gear'}[R.inp.gear])+'.</div>';
- if(!rk.list.length){h+='<div class="empty" style="margin-top:12px">No cars yet. Add yours to get a GO / CHAINS / DON’T verdict for each.<div class="acts" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-open-garage>Add a car</button><button class="btn" type="button" data-samples>Try sample cars</button></div></div>';el.innerHTML=h;return;}
- if(rk.capNote)h+='<div class="note warn">'+esc(rk.capNote)+'</div>';
+function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='<h2>Your cars</h2>';
+ if(!rk.list.length){h+='<div class="empty" style="margin-top:12px">Add your car to see if it can make it.<div class="acts" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-open-garage>Add a car</button><button class="btn" type="button" data-samples>Try sample cars</button></div></div>';el.innerHTML=h;return;}
  rk.list.forEach(x=>{const v=x.v,early=R.plan==null&&R.primary&&R.primary.far,vd=early?{...x.vd,v:'early',label:'TOO EARLY',req:'carry',why:'',flags:[]}:x.vd,ch=x.chain;const isRec=!early&&rk.rec===x;const li=[];
   if(vd.why)li.push('<b>'+esc(vd.why)+'</b>');
   if(vd.v!=='no'){li.push(vd.req==='on'?'<b>Chains ON</b> at the control point, on the '+esc(driveWheels(v))+'.':vd.req==='carry'&&R.plan>=1?'<b>Chains carried</b> (required in chain control). If CHP asks, they go on the '+esc(driveWheels(v))+'.':'<b>Carry chains</b> anyway. Controls can start without warning.');}
@@ -1114,7 +1120,7 @@ function renderCars(R){const el=$('#cars');el.hidden=false;const rk=R.rk;let h='
   li.push((x.fits?'Fits':'<span class="flag">Doesn’t fit</span>')+' your group: room for '+x.cap+' with gear'+(v.cap?'':' (rule of thumb)')+'.');
   if(R.out&&vd.v!=='no')li.unshift('<b>'+pc5(carChance(v,R.out.cum)).replace(/^./,x=>x.toUpperCase())+' chance</b> of needing chains on going up'+(R.back?', '+pc5(carChance(v,R.back.cum))+' coming home':'')+'.');
   vd.flags.forEach(f=>li.push('<span class="flag">'+esc(f)+'</span>'));
-  h+='<div class="car'+(isRec?' rec':'')+'"><div class="hd"><div>'+(isRec?'<span class="recbadge">Take this one</span>':'')+'<div class="nm">'+esc(carName(v))+(v.trim?' '+esc(v.trim):'')+'</div><div class="sp">'+esc([v.drive,v.tire,{winter:'winter tires','all-season':'all-season'+(v.ms?' M+S':''),summer:'summer tires'}[v.tireType],isEV(v)?'electric':'',v.rack?'roof rack':''].filter(Boolean).join(' · '))+'</div></div><div class="vp '+vd.v+'">'+esc((R.out&&R.out.skip&&vd.v!=='no'?'LEGAL, BUT SKIP':vd.label))+'</div></div><ul>'+li.map(l=>'<li>'+l+'</li>').join('')+'</ul></div>';});
+  h+='<div class="car'+(isRec?' rec':'')+'"><div class="hd"><div>'+(isRec&&!(R.out&&R.out.skip)?'<span class="recbadge">Take this one</span>':'')+'<div class="nm">'+esc(carName(v))+(v.trim?' '+esc(v.trim):'')+'</div><div class="sp">'+esc([v.drive,v.tire,{winter:'winter tires','all-season':'all-season'+(v.ms?' M+S':''),summer:'summer tires'}[v.tireType],isEV(v)?'electric':'',v.rack?'roof rack':''].filter(Boolean).join(' · '))+'</div></div><div class="vp '+(R.out&&R.out.skip?'no':vd.v)+'">'+esc((R.out&&R.out.skip&&vd.v!=='no'?'LEGAL, BUT SKIP':vd.label))+'</div></div><p class="say1">'+(vd.v==='no'?esc(vd.why||'Not safe or legal for this trip.'):(R.out?pc5(carChance(v,R.out.cum)).replace(/^./,x=>x.toUpperCase())+' chance of needing chains on.':'Carry chains.'))+(x.fits?'':' <span class="flag">Too small for your group.</span>')+'</p><details><summary>Chains, fit and notes</summary><ul>'+li.map(l=>'<li>'+l+'</li>').join('')+'</ul></details></div>';});
  el.innerHTML=h;}
 
 function checklist(R){const P=R.primary,rec=R.rk.rec,inp=R.inp;const items=[];const dep=R.leave&&R.leave.best?R.leave.best.dep:inp.dep;
@@ -1147,7 +1153,7 @@ function renderSources(R){const el=$('#sources');el.hidden=false;const r=[];
 function tick(){const f=$('#fresh');if(!S){return;}const age=(Date.now()-S.finished)/60000;f.className='fresh '+(age>90?'stale':age>30?'old':'ok');$('#freshTxt').innerHTML='<span class="wide">Checked </span><span class="nw">'+esc(fT(S.finished))+'</span><br><span class="nw">'+esc(ago(S.finished))+'</span>';$('#verdict').classList.toggle('stale',age>90);}
 setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 
-function collapseTrip(c){const inp=S&&S.inp;$('#tripForm').hidden=c;$('#tripSum').hidden=!c;if(c&&inp){$('#tripSumTxt').innerHTML='<small>'+inp.party+' '+(inp.party===1?'person':'people')+', '+esc({day:'day gear',overnight:'overnight gear',light:'light gear'}[inp.gear])+(inp.retDep?'. Home '+esc(fDT(inp.retDep)):'')+'</small>';}}
+function collapseTrip(c){const inp=S&&S.inp;$('#tripForm').hidden=c;$('#tripSum').hidden=!c;if(c&&inp){$('#tripSumTxt').innerHTML='<small>'+esc(fDs(inp.dep))+', '+esc(fT(inp.dep))+(inp.retDep?'<br>Home '+esc(fDT(inp.retDep)):'')+'</small>';}}
 
 /* ---------- garage ---------- */
 let editing=null;
@@ -1377,12 +1383,12 @@ function drawClimb(){const R=S,W=$('#stage').clientWidth,desk=isDesk(),svg=$('#c
  if(R.towns){const rec=R.ev.stops.map(x=>x.t),put=[];rec.concat(R.towns.slice().reverse().filter(t=>!rec.includes(t))).forEach(t=>{const x=X(t.km);if(put.some(q=>Math.abs(q-x)<30))return;put.push(x);h+=bolt(x,Math.min(Hh-11,y(t.km)+17),rec.includes(t));});}
  h+='<g id="cur" visibility="hidden"><line y1="0" y2="'+Hh+'" stroke="#29284f" stroke-dasharray="3 4"/><circle r="8" fill="'+HOT+'" stroke="#fff" stroke-width="3"/><rect y="2" width="190" height="26" rx="13" fill="#29284f"/><text y="20" font-size="14" text-anchor="middle" fill="#fff"></text></g>';
  svg.innerHTML=h;svg.setAttribute('aria-label','Elevation of the drive from '+(R.origin.label||'start')+' to '+(R.dest.name||'the resort')+', topping out at '+ft(hi)+' feet');
- svg.onpointermove=e=>{const x=e.clientX-svg.getBoundingClientRect().left,k=(x-x0)/(x1-x0)*tot,g=$('#cur'),m=$('#mapDot');if(k<0||k>tot){svg.onpointerleave();return;}g.setAttribute('visibility','visible');const cx=X(k);g.children[0].setAttribute('x1',cx);g.children[0].setAttribute('x2',cx);g.children[1].setAttribute('cx',cx);g.children[1].setAttribute('cy',y(k));const bx=Math.min(x1-95,Math.max(x0+95,cx));g.children[2].setAttribute('x',bx-95);g.children[3].setAttribute('x',bx);g.children[3].textContent=fT(at(k))+', mile '+mi(k)+', '+ft(elev(k))+' ft';const q=MAPXY(ptAt(R,k));m.setAttribute('cx',q[0]);m.setAttribute('cy',q[1]);m.setAttribute('visibility','visible');};
+ svg.onpointermove=e=>{if(!store.get('slid',0))store.set('slid',1);const x=e.clientX-svg.getBoundingClientRect().left,k=(x-x0)/(x1-x0)*tot,g=$('#cur'),m=$('#mapDot');if(k<0||k>tot){svg.onpointerleave();return;}g.setAttribute('visibility','visible');const cx=X(k);g.children[0].setAttribute('x1',cx);g.children[0].setAttribute('x2',cx);g.children[1].setAttribute('cx',cx);g.children[1].setAttribute('cy',y(k));const bx=Math.min(x1-95,Math.max(x0+95,cx));g.children[2].setAttribute('x',bx-95);g.children[3].setAttribute('x',bx);g.children[3].textContent=fT(at(k))+', mile '+mi(k)+', '+ft(elev(k))+' ft';const q=MAPXY(ptAt(R,k));m.setAttribute('cx',q[0]);m.setAttribute('cy',q[1]);m.setAttribute('visibility','visible');};
  svg.onpointerleave=()=>{$('#cur').setAttribute('visibility','hidden');$('#mapDot').setAttribute('visibility','hidden');};}
 function renderFoot(){const R=S,say=$('#say'),st=$('#strip');say.hidden=st.hidden=!R;if(!R)return;const zs=hardZones(R),M=k=>Math.max(1,Math.round(k*.621371));
  const z=zs[0],n=zs.reduce((s,x)=>s+x.b-x.a,0),ch=Math.max(0,...zs.map(x=>x.ch));let t;
- if(R.out&&R.out.skip)t='The mountain stretch isn’t safe on this day.';else if(z)t='No chain controls expected for the first '+M(z.a)+' miles. Then '+M(n)+' miles where '+(ch>.65?'they’re likely':'it’s a toss-up')+'.';else t=R.out?'No stretch of this drive is likely to need chains.':'No forecast for this date yet.';
- say.innerHTML=esc(t)+(R.prof?'<small>Slide along the line to see where you’d be and when.</small>':'<small>The elevation service didn’t answer, so the climb isn’t drawn.</small>');
+ if(R.out&&R.out.skip)t='The mountain stretch isn’t safe on this day.';else if(z)t='Clear for '+M(z.a)+' miles, then '+M(n)+' where chains are '+(ch>.65?'likely':'a toss-up')+'.';else t=R.out?'No stretch of this drive is likely to need chains.':'No forecast for this date yet.';
+ say.innerHTML=esc(t)+(R.prof?(store.get('slid',0)?'':'<small>Slide along the line to see where you’d be and when.</small>'):'<small>The elevation service didn’t answer, so the climb isn’t drawn.</small>');
  st.hidden=R.days.length<2;st.innerHTML=R.days.map(x=>{const m=Math.max(x.ch,x.bch),pl=Math.max(x.o.plan,x.b?x.b.plan:0),p=laParts(x.dep),wd=fDs(x.dep).slice(0,3);return'<button type="button" data-day="'+x.iso+'" title="'+esc(fD(x.dep))+': '+(pl?'likely R-'+pl:'no controls likely')+'" class="'+(x.skip?'d3':m>=.5?'d2':m>=.2?'d1':'d0')+'"'+(x.n===0?' aria-current="date"':'')+'><span>'+wd+' '+p.d+'</span><b>'+(x.skip?'Skip':pcs(m))+'</b></button>';}).join('');
  const c=st.querySelector('[aria-current]');if(c)st.scrollLeft=c.offsetLeft-st.offsetLeft-st.clientWidth/2+c.offsetWidth/2;}
 // Snow falls over the map only when snow is forecast for the crossing.
@@ -1392,6 +1398,19 @@ let flakeT=0;function flakes(){const cv=$('#flakes');cancelAnimationFrame(flakeT
 function drawScene(){$('#stage').style.setProperty('--top',$('#stage').offsetTop+'px');renderFoot();drawClimb();drawMap();}
 {let q=0;new ResizeObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{drawScene();const w=$('#stage').clientWidth;if(w!==sceneW){sceneW=w;flakes();}});}).observe($('#stage'));}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawScene);
+
+/* ---------- one-line summaries ---------- */
+function foldSums(R){const P=R.primary,set=(id,t)=>{const e=$('#f-'+id+' summary span');if(e)e.textContent=t;};const best=R.leave&&R.leave.best,moved=best&&R.leave.base&&best!==R.leave.base,dep=moved?best.dep:R.inp.dep;
+ set('leave',(moved?'Better at '+fT(dep):'Leave '+fT(dep))+', arrive '+fT(dep+R.planDur*1000));
+ $('#f-pass summary b').textContent=P?(P.generic?P.hwy||'The pass':P.name):'The pass';const nm=l=>l===0?'no controls':lvName(l);
+ set('pass',!P?'None on this route':(R.ccErr?'Caltrans unreachable':P.now?'Now '+nm(P.now.lv):P.nv?'Check NV 511':'Not reported')+(P.plan==null?'':', likely '+nm(P.plan)+' when you cross'));
+ const c=P&&(P.c||P.em);set('weather',c?Math.round(c.T)+'°F, '+((c.snow24||0)<.1?'no new snow':inch(c.snow24)+' new snow')+(c.ice!=null&&P.c?', '+['low','some','high'][c.ice]+' ice risk':''):'No forecast yet');
+ const E=R.ev;set('charge',!evOn(R)?'Show chargers':R.chgBusy?'Looking…':R.chgErr?'Couldn’t load':!E?'':E.stops.length?E.stops.map(x=>x.t.city+' to '+evPct(x.to)).join(', '):E.short?'Range is tight':'No stop needed');
+ set('check',$('#check').querySelectorAll('li').length+' things before you go');set('sources',mi(R.route.km)+' miles, '+dur(R.planDur));
+ const h=[];if(R.ccErr)h.push(['bad','Caltrans didn’t answer, so chain status is unknown, not clear. Check QuickMap before you go.']);
+ if(R.extra)R.extra.lcs.filter(x=>x.active&&/full/i.test(x.type)&&(!P||Math.abs(x.km-P.km)<90)).slice(0,2).forEach(x=>h.push(['bad',x.type+' closure in effect on '+x.route+' near '+x.name+'.']));
+ (R.route.notes||[]).forEach(n=>h.push(['warn',n]));$('#heads').innerHTML=h.map(x=>'<div class="note '+x[0]+'">'+esc(x[1])+'</div>').join('');}
+$('#f-charge').addEventListener('toggle',e=>{if(e.target.open&&S&&!evOn(S)){S.evShow=true;chgSync(S);loadCharge(S);renderCharge(S);foldSums(S);}});
 
 /* ---------- EV charging ---------- */
 const PLUG={T:'Tesla plug (NACS)',C:'CCS plug'};
@@ -1416,7 +1435,7 @@ function evPlan(R,towns){const v=evCar(R),rg=v&&+v.range||270,end=R.route.km,z=h
  const homeTown=pre[pre.length-1],home=near?0:homeTown?use(end,homeTown.km):use(end,0),need=k=>use(k,end)+.3+home;const stops=[];let pos=0,soc=.9;
  for(let i=0;i<4&&soc<need(pos);i++){const r=pre.filter(t=>t.km>pos+15&&soc-use(pos,t.km)>=.15);if(!r.length)return{rg,known:!!(v&&v.range),v,stops,near,short:true};const t=r[r.length-1];const to=Math.min(1,Math.ceil(Math.max(.5,need(t.km))*20)/20);stops.push({t,arr:soc-use(pos,t.km),to});pos=t.km;soc=to;if(to>=1&&need(pos)>1)return{rg,known:!!(v&&v.range),v,stops,near,short:true};}
  return{rg,known:!!(v&&v.range),v,stops,near,arrive:soc-use(pos,end),short:false};}
-function loadCharge(R){if(!evOn(R)||R.chg||R.chgBusy)return;R.chgBusy=true;R.chgErr='';fetchChargers(R.route).then(c=>{R.chg=c;}).catch(e=>{R.chgErr=e.name==='AbortError'?'it timed out':e.message||'no answer';}).finally(()=>{R.chgBusy=false;if(S===R){chgSync(R);renderCharge(R);renderCheck(R);drawScene();}});}
+function loadCharge(R){if(!evOn(R)||R.chg||R.chgBusy)return;R.chgBusy=true;R.chgErr='';fetchChargers(R.route).then(c=>{R.chg=c;}).catch(e=>{R.chgErr=e.name==='AbortError'?'it timed out':e.message||'no answer';}).finally(()=>{R.chgBusy=false;if(S===R){chgSync(R);renderCharge(R);renderCheck(R);foldSums(R);drawScene();}});}
 function chgSync(R){R.towns=R.chg&&evOn(R)?chgTowns(R):null;R.ev=R.towns?evPlan(R,R.towns):null;}
 const evPct=x=>Math.max(0,Math.round(x*20)*5)+'%';
 const gmap=t=>'https://www.google.com/maps/search/?api=1&query='+t.p.join(',');
@@ -1434,7 +1453,7 @@ function renderCharge(R){const el=$('#charge');el.hidden=false;const on=evOn(R),
   const n=Math.min(6,R.towns.length);h+='<h3>Last places to charge, by stalls</h3><div class="rows">'+R.towns.slice(-n).map(row).join('')+'</div>'+(R.towns.length>n?'<details><summary>'+(R.towns.length-n)+' earlier towns</summary><div class="rows">'+R.towns.slice(0,-n).map(row).join('')+'</div></details>':'');
   h+='<div class="meta" style="margin-top:10px">Our estimate, assuming you leave with 90%'+(E.known?'':' and have 270 miles of rated range')+'. Cold, climbing and a 30% cushion for holds are counted. Charging time isn’t added to your arrival. Stalls can be full or down, so check your car or charging app before you go.'+(E.known?'':(E.v?' <button class="btn sm" type="button" data-ev-edit="'+esc(E.v.id)+'">Add its range</button>':' <button class="btn sm" type="button" data-open-garage>Add your EV</button>'))+'</div>';}
  el.innerHTML=h;}
-document.addEventListener('click',e=>{const ed=e.target.closest('[data-ev-edit]');if(ed){openGarage(false);showForm(cars().find(x=>x.id===ed.dataset.evEdit));}const a=e.target.closest('[data-ev]'),p=e.target.closest('[data-plug]');if(!S||!(a||p))return;const R=S;if(p)R.plug=p.dataset.plug;else R.evShow=a.dataset.ev!=='off';chgSync(R);loadCharge(R);renderCharge(R);renderCheck(R);drawScene();const f=$('#charge '+(p?'[data-plug="'+R.plug+'"]':'[data-ev]'));if(f)f.focus();});
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-ev-edit]');if(ed){openGarage(false);showForm(cars().find(x=>x.id===ed.dataset.evEdit));}const a=e.target.closest('[data-ev]'),p=e.target.closest('[data-plug]');if(!S||!(a||p))return;const R=S;if(p)R.plug=p.dataset.plug;else R.evShow=a.dataset.ev!=='off';chgSync(R);loadCharge(R);renderCharge(R);renderCheck(R);foldSums(R);drawScene();if(R.evShow===false&&a)$('#f-charge').open=false;const f=$('#charge '+(p?'[data-plug="'+R.plug+'"]':'[data-ev]'));if(f)f.focus();});
 const bolt=(x,y,big)=>'<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')'+(big?' scale(1.35)':'')+'"><circle r="8.5" fill="#0a6f78" stroke="#fff" stroke-width="2"/><path d="M1.2-5.2-3.4.9H-.4L-1.2 5.2 3.4-.9H.4Z" fill="#fff"/></g>';
 
 /* tab switching: each tab has its own address, so Back and bookmarks work */
