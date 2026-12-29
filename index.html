@@ -469,6 +469,7 @@ main.wrap{padding-top:0}
 @media(min-width:900px){#alerts{grid-template-columns:1fr 1fr;align-items:start}#alerts>.quiet,#alerts>.note{grid-column:1/-1}}
 .al details{margin-top:4px}
 @media(max-width:999px){.hero::after{background:linear-gradient(90deg,rgba(8,34,62,.74),rgba(8,34,62,.55) 60%,rgba(8,34,62,.25))}}
+.hastrip .hero::after{background:linear-gradient(90deg,rgba(8,34,62,.74),rgba(8,34,62,.5) 60%,rgba(8,34,62,.1))}
 </style>
 <dialog id="garage">
   <div class="dlg">
@@ -831,7 +832,7 @@ function prog(id,state){const box=$('#prog');box.hidden=false;if(!box.childEleme
 function showErr(msg){const e=$('#err');e.hidden=!msg;e.textContent=msg||'';}
 
 async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){showErr(e.message);return;}
- running=true;showErr('');$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
+ running=true;showErr('');$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination').replace(/ \(.*/,'');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
  ['verdict','pass','profile','weather','leave','cars','check','sources'].forEach(id=>$('#'+id).hidden=true);
  const R={inp,errs:[],started:Date.now()};
  try{
