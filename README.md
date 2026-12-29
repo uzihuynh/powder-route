@@ -12,6 +12,8 @@ Open the app: https://uzihuynh.github.io/powder-route/
 - Gives each car in your garage a verdict (GO / GO WITH CHAINS ON / DON'T TAKE THIS CAR), the Peerless Super Z6 chain size for its tires, which wheels the chains go on, and whether your group and gear fit.
 - Ends with a pre-departure checklist and a link to re-check Caltrans QuickMap.
 
+Tabs: route planner, pass conditions, road cameras, storm watch, road guides and chain guide.
+
 Everything runs in your browser. Your garage is saved in that browser only (use the backup option in the garage to move it to another device).
 
 Not affiliated with Caltrans, CHP or NWS. At a chain-control checkpoint, the CHP officer's call is final.

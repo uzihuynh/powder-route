@@ -3,18 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1015">
+<meta name="theme-color" content="#ffffff">
 <title>Powder Route</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: terse and certain, like a highway sign read at 4 AM
-   IDEA: a Caltrans chain-control sign stapled to a trip sheet
-   PICTURE: the route's elevation profile with the pass and chain area marked
-   COLOUR/TYPE: night slate, snow-white ink; sign green, sign amber, stop red only for verdicts; Overpass (a Highway Gothic descendant)
-   LAYOUT: one column, verdict first, everything else stacked below it */
-:root{color-scheme:dark;--bg:#0b1015;--p1:#121a21;--p2:#18222b;--line:#24313c;--ink:#eef3f7;--mute:#9fb0bd;--dim:#6f808d;--ice:#8fd0ff;--go:#2fca6b;--chain:#fcc02a;--no:#f25757;--unk:#8e9aa5}
+/* Light, daytime look: white cards on a pale snow grey, sign colours kept for road status. Overpass is a Highway Gothic descendant. */
+:root{color-scheme:light;--bg:#f4f7f9;--p1:#fff;--p2:#f1f5f8;--line:#d9e2e9;--ink:#13212c;--mute:#4a5d6b;--dim:#5f717e;--ice:#0b5cad;--go:#177a3e;--chain:#8a5800;--no:#b9281f;--unk:#4a5d6b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -41,19 +37,21 @@ button{cursor:pointer}
 .brand svg{width:26px;height:26px}
 .fresh{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;line-height:1.2;text-align:right}
 .fresh .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
-.fresh.ok .dot{background:var(--go)}.fresh.old .dot{background:var(--chain)}.fresh.stale .dot{background:var(--no)}
-.fresh.stale{color:#ffb4b4}
+.fresh.ok .dot{background:var(--go)}.fresh.old .dot{background:#e0a100}.fresh.stale .dot{background:var(--no)}
+.fresh.stale{color:var(--no)}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--p2);font-weight:700}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
-.btn.primary{background:var(--ice);color:#04121d;border-color:var(--ice)}
+.btn.primary{background:var(--ice);color:#fff;border-color:var(--ice)}
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.55;cursor:default}
 </style>
 <header class="top"><div class="in">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 9l5 8 3-5 10 14Z" fill="#8fd0ff"/><path d="M12 9l2.6 4.2-2.1-1-1.6 1.6-1.3-1.2Z" fill="#fff"/><path d="M4 28c6-3 10-3 13-6s7-3 11-4" stroke="#fcc02a" stroke-width="2" fill="none" stroke-dasharray="3 2"/></svg>Powder Route</div>
+  <a class="brand" href="#planner"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 9l5 8 3-5 10 14Z" fill="#0b5cad"/><path d="M12 9l2.6 4.2-2.1-1-1.6 1.6-1.3-1.2Z" fill="#fff"/><path d="M4 28c6-3 10-3 13-6s7-3 11-4" stroke="#fcc02a" stroke-width="2" fill="none" stroke-dasharray="3 2"/></svg>Powder Route</a>
+  <nav class="tabs" aria-label="Sections"><a href="#planner">Route planner</a><a href="#passes">Pass conditions</a><a href="#cameras">Road cameras</a><a href="#storm">Storm watch <span class="n" id="alertN" hidden title="Active winter and wind alerts"></span></a><a href="#guides">Road guides</a><a href="#chains">Chain guide</a></nav>
   <div class="fresh" id="fresh" aria-live="polite"><span class="dot"></span><span id="freshTxt">Not checked yet</span></div>
   <button class="btn sm ghost" id="garageBtn" type="button">Garage <span id="gCount" class="tn"></span></button>
 </div></header>
+<div class="ban" id="ban" hidden></div>
 
 <main class="wrap">
 
@@ -73,12 +71,13 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .hint{font-size:13px;color:var(--dim);font-weight:400}
 .go{width:100%;min-height:52px;font-size:18px;font-weight:900;border-radius:14px}
 </style>
+<div class="view" id="view-planner"><div class="hero"><svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5f9e"/><stop offset=".5" stop-color="#7fb2d9"/><stop offset=".8" stop-color="#f6d9c0"/></linearGradient><linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9dcea"/></linearGradient></defs><rect width="1600" height="420" fill="url(#sky)"/><path d="M0,197L25,181L50,171L75,172L100,172L125,175L150,171L175,168L200,179L225,176L250,187L275,190L300,202L325,199L350,201L375,194L400,181L425,195L450,201L475,201L500,194L525,198L550,189L575,184L600,186L625,192L650,195L675,182L700,178L725,171L750,161L775,137L800,126L825,124L850,133L875,137L900,126L925,145L950,156L975,151L1000,159L1025,162L1050,164L1075,158L1100,166L1125,176L1150,182L1175,195L1200,195L1225,192L1250,193L1275,198L1300,211L1325,206L1350,194L1375,192L1400,178L1425,173L1450,163L1475,153L1500,157L1525,161L1550,173L1575,186L1600,188L1600,420L0,420Z" fill="#c5d8e8"/><path d="M50,171L75,172L71,213L61,248L56,216L44,205ZM175,168L200,179L196,208L186,222L181,199L169,192ZM400,181L425,195L450,201L446,243L422,260L412,227L394,216ZM575,184L600,186L625,192L650,195L646,235L608,260L593,228L569,218ZM825,124L850,133L875,137L871,163L847,175L837,154L819,147ZM900,126L925,145L950,156L946,184L922,180L912,157L894,150ZM1075,158L1100,166L1125,176L1150,182L1175,195L1171,232L1120,229L1100,199L1069,189ZM1225,192L1250,193L1275,198L1300,211L1296,240L1258,247L1243,224L1219,216ZM1475,153L1500,157L1525,161L1550,173L1575,186L1600,188L1596,215L1531,203L1506,182L1469,175Z" fill="#9dbbd3"/><path d="M0,287L25,299L50,304L75,305L100,309L125,301L150,289L175,291L200,291L225,288L250,299L275,295L300,291L325,295L350,302L375,299L400,306L425,312L450,309L475,325L500,331L525,319L550,319L575,312L600,315L625,325L650,327L675,327L700,317L725,306L750,301L775,300L800,312L825,322L850,324L875,315L900,319L925,311L950,314L975,304L1000,296L1025,286L1050,275L1075,277L1100,268L1125,264L1150,247L1175,225L1200,216L1225,218L1250,213L1275,203L1300,198L1325,216L1350,227L1375,225L1400,232L1425,240L1450,251L1475,253L1500,248L1525,264L1550,270L1575,280L1600,296L1600,420L0,420Z" fill="url(#sn)"/><path d="M150,289L175,291L200,291L196,338L172,379L162,341L144,329ZM225,288L250,299L246,338L236,362L231,331L219,321ZM300,291L325,295L350,302L346,348L322,379L312,342L294,330ZM575,312L600,315L625,325L650,327L646,360L608,374L593,348L569,339ZM775,300L800,312L825,322L850,324L846,362L808,373L793,342L769,332ZM1300,198L1325,216L1350,227L1346,272L1322,283L1312,247L1294,236ZM1500,248L1525,264L1550,270L1575,280L1600,296L1596,327L1545,305L1525,281L1494,273Z" fill="#a3bfd6"/><path d="M0,352L40,341L80,336L120,339L160,345L200,349L240,346L280,337L320,330L360,328L400,335L440,346L480,353L520,354L560,349L600,345L640,347L680,356L720,369L760,379L800,381L840,377L880,374L920,377L960,386L1000,398L1040,407L1080,407L1120,401L1160,395L1200,395L1240,402L1280,410L1320,415L1360,411L1400,401L1440,392L1480,388L1520,391L1560,396L1600,397L1600,420L0,420Z" fill="#eef5fa"/><path d="M760,420C820,396 930,398 960,384S900,366 940,356L950,356C925,368 1010,370 1000,388S900,404 880,420Z" fill="#46586a"/><path d="M-9,321L-1,344L-6,342L2,367L-4,365L6,390L-2,388L10,413L0,411L-17,413L-28,413L-15,388L-24,390L-13,365L-20,367L-11,342L-16,344ZM69,329L75,350L70,348L79,371L72,369L83,392L74,390L87,414L76,412L61,414L50,414L63,390L54,392L65,369L58,371L67,348L62,350ZM88,322L94,342L89,340L98,362L91,360L101,382L93,380L105,402L95,400L80,402L70,402L82,380L74,382L84,360L77,362L86,340L81,342ZM112,306L120,335L114,333L125,363L117,361L130,392L119,390L135,421L122,419L101,421L88,421L104,390L93,392L106,361L98,363L109,333L103,335ZM154,344L159,360L155,358L162,376L156,374L165,392L158,390L168,409L159,407L148,409L139,409L149,390L142,392L151,374L145,376L152,358L148,360ZM159,318L166,342L161,340L170,367L163,365L175,392L165,390L179,417L167,415L150,417L138,417L152,390L142,392L154,365L147,367L156,340L151,342ZM198,321L205,344L200,342L209,366L202,364L213,389L204,387L217,412L206,410L189,412L178,412L191,387L182,389L193,364L186,366L195,342L190,344ZM230,344L236,363L231,361L239,382L233,380L243,401L235,399L246,421L236,419L223,421L213,421L224,399L216,401L226,380L220,382L228,361L223,363ZM268,333L273,350L269,348L276,366L270,364L279,383L272,381L282,400L273,398L262,400L253,400L263,381L256,383L265,364L259,366L266,348L262,350ZM285,343L290,357L286,355L292,370L287,368L295,384L288,382L297,398L289,396L280,398L272,398L281,382L274,384L282,368L277,370L283,355L279,357ZM1154,378L1158,389L1154,387L1160,399L1155,397L1162,410L1156,408L1164,421L1157,419L1150,421L1143,421L1151,408L1145,410L1152,397L1147,399L1153,387L1149,389ZM1164,378L1169,390L1165,388L1171,401L1166,399L1173,412L1167,410L1175,424L1168,422L1159,424L1152,424L1160,410L1154,412L1161,399L1156,401L1162,388L1158,390ZM1191,368L1195,377L1191,375L1197,386L1192,384L1198,395L1193,393L1200,405L1194,403L1187,405L1181,405L1188,393L1183,395L1189,384L1184,386L1190,375L1186,377ZM1220,379L1224,388L1220,386L1226,398L1221,396L1228,407L1222,405L1229,417L1223,415L1216,417L1210,417L1217,405L1211,407L1218,396L1213,398L1219,386L1215,388ZM1251,365L1255,375L1251,373L1257,384L1252,382L1259,394L1253,392L1260,404L1254,402L1247,404L1241,404L1248,392L1242,394L1249,382L1244,384L1250,373L1246,375ZM1264,367L1269,380L1265,378L1271,393L1266,391L1274,406L1267,404L1276,419L1268,417L1259,419L1251,419L1260,404L1253,406L1261,391L1256,393L1262,378L1258,380ZM1303,364L1308,376L1304,374L1310,387L1305,385L1312,399L1306,397L1314,411L1307,409L1298,411L1291,411L1299,397L1293,399L1300,385L1295,387L1301,374L1297,376ZM1349,371L1354,384L1350,382L1356,397L1351,395L1359,410L1352,408L1361,424L1353,422L1344,424L1336,424L1345,408L1338,410L1346,395L1341,397L1347,382L1343,384ZM1362,354L1367,367L1363,365L1369,380L1364,378L1372,393L1365,391L1374,406L1366,404L1357,406L1349,406L1358,391L1351,393L1359,378L1354,380L1360,365L1356,367ZM1385,348L1390,363L1386,361L1393,377L1387,375L1395,391L1388,389L1398,406L1390,404L1379,406L1371,406L1381,389L1374,391L1382,375L1376,377L1383,361L1379,363ZM1401,332L1407,353L1402,351L1411,375L1404,373L1415,396L1406,394L1419,418L1408,416L1393,418L1382,418L1395,394L1386,396L1397,373L1390,375L1399,351L1394,353ZM1423,339L1429,360L1424,358L1433,381L1426,379L1437,402L1428,400L1441,424L1430,422L1415,424L1404,424L1417,400L1408,402L1419,379L1412,381L1421,358L1416,360ZM1434,313L1440,335L1435,333L1444,356L1437,354L1448,378L1439,376L1452,400L1441,398L1426,400L1415,400L1428,376L1419,378L1430,354L1423,356L1432,333L1427,335ZM1455,323L1461,342L1456,340L1464,361L1458,359L1468,380L1460,378L1471,399L1461,397L1448,399L1438,399L1449,378L1441,380L1451,359L1445,361L1453,340L1448,342ZM1468,328L1474,347L1469,345L1478,367L1471,365L1481,387L1473,385L1485,407L1475,405L1460,407L1450,407L1462,385L1454,387L1464,365L1457,367L1466,345L1461,347ZM1526,286L1534,314L1528,312L1539,342L1531,340L1544,370L1533,368L1549,399L1536,397L1515,399L1502,399L1518,368L1507,370L1520,340L1512,342L1523,312L1517,314ZM1532,334L1538,355L1533,353L1542,376L1535,374L1546,397L1537,395L1550,418L1539,416L1524,418L1513,418L1526,395L1517,397L1528,374L1521,376L1530,353L1525,355ZM1553,286L1561,314L1555,312L1566,343L1558,341L1571,371L1560,369L1576,400L1563,398L1542,400L1529,400L1545,369L1534,371L1547,341L1539,343L1550,312L1544,314ZM1589,328L1595,350L1590,348L1599,371L1592,369L1603,393L1594,391L1607,415L1596,413L1581,415L1570,415L1583,391L1574,393L1585,369L1578,371L1587,348L1582,350ZM360,374L364,380L360,378L365,386L361,384L366,392L361,390L367,398L362,396L357,398L352,398L358,390L353,392L358,384L354,386L359,378L355,380ZM373,365L376,370L373,368L377,376L373,374L378,381L374,379L379,387L374,385L371,387L366,387L371,379L367,381L372,374L368,376L372,368L369,370ZM399,372L402,376L399,374L403,380L399,378L404,384L400,382L405,389L400,387L397,389L392,389L397,382L393,384L398,378L394,380L398,374L395,376ZM412,376L415,380L412,378L416,385L412,383L417,389L413,387L418,394L413,392L410,394L405,394L410,387L406,389L411,383L407,385L411,378L408,380ZM425,362L429,368L425,366L430,375L426,373L431,381L426,379L432,388L427,386L422,388L417,388L423,379L418,381L423,373L419,375L424,366L420,368ZM451,370L455,377L451,375L456,384L452,382L457,391L452,389L459,398L453,396L448,398L442,398L449,389L444,391L449,382L445,384L450,375L446,377ZM477,366L481,372L477,370L482,379L478,377L483,385L478,383L484,392L479,390L474,392L469,392L475,383L470,385L475,377L471,379L476,370L472,372ZM503,366L506,370L503,368L507,375L503,373L508,380L504,378L509,385L504,383L501,385L496,385L501,378L497,380L502,373L498,375L502,368L499,370ZM516,377L519,381L516,379L520,385L516,383L521,389L517,387L522,394L517,392L514,394L509,394L514,387L510,389L515,383L511,385L515,379L512,381ZM542,372L545,377L542,375L546,382L542,380L547,387L543,385L548,392L543,390L540,392L535,392L540,385L536,387L541,380L537,382L541,375L538,377ZM581,368L584,372L581,370L585,376L581,374L586,380L582,378L586,384L582,382L579,384L575,384L579,378L575,380L580,374L576,376L580,370L577,372ZM594,367L598,374L594,372L599,381L595,379L600,388L595,386L602,395L596,393L591,395L585,395L592,386L587,388L592,379L588,381L593,372L589,374ZM607,363L610,367L607,365L611,372L607,370L612,377L608,375L613,382L608,380L605,382L600,382L605,375L601,377L606,370L602,372L606,365L603,367ZM633,365L636,369L633,367L637,374L633,372L638,378L634,376L639,383L634,381L631,383L626,383L631,376L627,378L632,372L628,374L632,367L629,369ZM646,363L650,368L646,366L651,374L647,372L652,380L647,378L653,386L648,384L643,386L638,386L644,378L639,380L644,372L640,374L645,366L641,368ZM659,368L663,375L659,373L664,383L660,381L666,390L661,388L667,398L661,396L656,398L650,398L656,388L651,390L657,381L653,383L658,373L654,375ZM672,366L676,373L672,371L677,381L673,379L679,388L674,386L680,396L674,394L669,396L663,396L669,386L664,388L670,379L666,381L671,371L667,373ZM685,356L689,363L685,361L690,370L686,368L691,377L686,375L693,384L687,382L682,384L676,384L683,375L678,377L683,368L679,370L684,361L680,363ZM698,374L702,380L698,378L703,386L699,384L704,392L699,390L705,398L700,396L695,398L690,398L696,390L691,392L696,384L692,386L697,378L693,380ZM711,363L715,369L711,367L716,375L712,373L717,381L712,379L718,387L713,385L708,387L703,387L709,379L704,381L709,373L705,375L710,367L706,369ZM724,370L727,375L724,373L728,380L724,378L729,385L725,383L730,390L725,388L722,390L717,390L722,383L718,385L723,378L719,380L723,373L720,375ZM737,368L740,373L737,371L741,378L737,376L742,383L738,381L743,388L738,386L735,388L730,388L735,381L731,383L736,376L732,378L736,371L733,373ZM776,378L779,382L776,380L780,387L776,385L781,392L777,390L782,397L777,395L774,397L769,397L774,390L770,392L775,385L771,387L775,380L772,382ZM789,361L793,367L789,365L794,373L790,371L795,379L790,377L796,385L791,383L786,385L781,385L787,377L782,379L787,371L783,373L788,365L784,367ZM802,378L805,382L802,380L806,386L802,384L807,390L803,388L807,394L803,392L800,394L796,394L800,388L796,390L801,384L797,386L801,380L798,382ZM815,359L819,365L815,363L820,371L816,369L821,377L816,375L822,383L817,381L812,383L807,383L813,375L808,377L813,369L809,371L814,363L810,365ZM841,362L845,367L841,365L846,373L842,371L847,379L842,377L848,385L843,383L838,385L833,385L839,377L834,379L839,371L835,373L840,365L836,367ZM854,370L857,374L854,372L858,378L854,376L859,382L855,380L860,387L855,385L852,387L847,387L852,380L848,382L853,376L849,378L853,372L850,374ZM880,374L883,379L880,377L884,384L880,382L885,389L881,387L886,394L881,392L878,394L873,394L878,387L874,389L879,382L875,384L879,377L876,379ZM893,379L896,383L893,381L897,388L893,386L898,392L894,390L899,397L894,395L891,397L886,397L891,390L887,392L892,386L888,388L892,381L889,383ZM906,373L910,379L906,377L911,385L907,383L912,391L907,389L913,397L908,395L903,397L898,397L904,389L899,391L904,383L900,385L905,377L901,379ZM919,366L922,371L919,369L923,377L919,375L924,382L920,380L925,388L920,386L917,388L912,388L917,380L913,382L918,375L914,377L918,369L915,371ZM932,372L935,376L932,374L936,381L932,379L937,385L933,383L938,390L933,388L930,390L925,390L930,383L926,385L931,379L927,381L931,374L928,376ZM945,366L948,370L945,368L949,374L945,372L950,378L946,376L950,382L946,380L943,382L939,382L943,376L939,378L944,372L940,374L944,368L941,370ZM958,373L961,377L958,375L962,381L958,379L963,385L959,383L963,389L959,387L956,389L952,389L956,383L952,385L957,379L953,381L957,375L954,377ZM971,365L975,371L971,369L976,378L972,376L977,385L972,383L978,392L973,390L968,392L963,392L969,383L964,385L969,376L965,378L970,369L966,371ZM984,380L987,384L984,382L988,388L984,386L989,392L985,390L990,397L985,395L982,397L977,397L982,390L978,392L983,386L979,388L983,382L980,384ZM997,356L1001,363L997,361L1002,370L998,368L1003,377L998,375L1005,385L999,383L994,385L988,385L995,375L990,377L995,368L991,370L996,361L992,363ZM1010,363L1014,369L1010,367L1015,376L1011,374L1016,383L1011,381L1017,390L1012,388L1007,390L1002,390L1008,381L1003,383L1008,374L1004,376L1009,367L1005,369ZM1023,368L1027,375L1023,373L1028,383L1024,381L1030,390L1025,388L1031,398L1025,396L1020,398L1014,398L1020,388L1015,390L1021,381L1017,383L1022,373L1018,375ZM1036,368L1040,374L1036,372L1041,381L1037,379L1042,387L1037,385L1043,394L1038,392L1033,394L1028,394L1034,385L1029,387L1034,379L1030,381L1035,372L1031,374ZM1049,373L1053,379L1049,377L1054,385L1050,383L1055,391L1050,389L1056,398L1051,396L1046,398L1041,398L1047,389L1042,391L1047,383L1043,385L1048,377L1044,379ZM1062,359L1066,366L1062,364L1067,373L1063,371L1068,380L1063,378L1070,388L1064,386L1059,388L1053,388L1060,378L1055,380L1060,371L1056,373L1061,364L1057,366ZM1075,364L1079,370L1075,368L1080,376L1076,374L1081,382L1076,380L1082,388L1077,386L1072,388L1067,388L1073,380L1068,382L1073,374L1069,376L1074,368L1070,370ZM1088,367L1091,371L1088,369L1092,376L1088,374L1093,381L1089,379L1094,386L1089,384L1086,386L1081,386L1086,379L1082,381L1087,374L1083,376L1087,369L1084,371ZM1114,363L1118,370L1114,368L1119,378L1115,376L1121,385L1116,383L1122,393L1116,391L1111,393L1105,393L1111,383L1106,385L1112,376L1108,378L1113,368L1109,370ZM1127,362L1131,369L1127,367L1132,377L1128,375L1134,384L1129,382L1135,392L1129,390L1124,392L1118,392L1124,382L1119,384L1125,375L1121,377L1126,367L1122,369Z" fill="#3f6b76"/><path d="M16,268L24,301L18,299L30,334L21,332L36,367L24,365L42,400L27,398L4,400L-10,400L7,365L-4,367L10,332L1,334L13,299L7,301ZM29,290L37,322L31,320L43,355L34,353L49,388L37,386L55,421L40,419L17,421L2,421L20,386L8,388L23,353L14,355L26,320L20,322ZM52,312L59,335L54,333L63,358L56,356L67,381L58,379L71,405L60,403L43,405L32,405L45,379L36,381L47,356L40,358L49,333L44,335ZM123,323L130,346L125,344L134,369L127,367L138,392L129,390L142,416L131,414L114,416L103,416L116,390L107,392L118,367L111,369L120,344L115,346ZM189,330L195,349L190,347L198,368L192,366L202,387L194,385L205,407L195,405L182,407L172,407L183,385L175,387L185,366L179,368L187,347L182,349ZM249,354L254,368L250,366L256,381L251,379L259,394L252,392L261,408L253,406L244,408L236,408L245,392L238,394L246,379L241,381L247,366L243,368ZM301,364L306,378L302,376L308,391L303,389L311,405L304,403L313,419L305,417L296,419L288,419L297,403L290,405L298,389L293,391L299,376L295,378ZM320,349L325,361L321,359L327,374L322,372L329,387L323,385L332,400L324,398L315,400L307,400L316,385L310,387L317,372L312,374L318,359L314,361ZM1127,376L1132,388L1128,386L1134,401L1129,399L1136,413L1130,411L1138,426L1131,424L1122,426L1115,426L1123,411L1117,413L1124,399L1119,401L1125,386L1121,388ZM1182,351L1187,362L1183,360L1189,374L1184,372L1191,386L1185,384L1193,398L1186,396L1177,398L1170,398L1178,384L1172,386L1179,372L1174,374L1180,360L1176,362ZM1239,352L1244,363L1240,361L1246,375L1241,373L1248,386L1242,384L1250,398L1243,396L1234,398L1227,398L1235,384L1229,386L1236,373L1231,375L1237,361L1233,363ZM1279,359L1284,371L1280,369L1286,383L1281,381L1288,395L1282,393L1290,408L1283,406L1274,408L1267,408L1275,393L1269,395L1276,381L1271,383L1277,369L1273,371ZM1313,362L1318,378L1314,376L1321,394L1315,392L1324,410L1317,408L1327,426L1318,424L1307,426L1298,426L1308,408L1301,410L1310,392L1304,394L1311,376L1307,378ZM1341,356L1346,369L1342,367L1348,382L1343,380L1350,395L1344,393L1353,408L1345,406L1336,408L1328,408L1337,393L1331,395L1338,380L1333,382L1339,367L1335,369ZM1490,307L1497,330L1492,328L1501,354L1494,352L1505,378L1496,376L1510,402L1498,400L1481,402L1469,402L1483,376L1474,378L1485,352L1478,354L1487,328L1482,330ZM1509,342L1515,363L1510,361L1519,383L1512,381L1522,403L1514,401L1526,424L1516,422L1501,424L1491,424L1503,401L1495,403L1505,381L1498,383L1507,361L1502,363ZM1572,312L1579,335L1574,333L1583,359L1576,357L1587,382L1578,380L1591,406L1580,404L1563,406L1552,406L1565,380L1556,382L1567,357L1560,359L1569,333L1564,335ZM1603,324L1610,348L1605,346L1614,373L1607,371L1619,397L1609,395L1623,422L1611,420L1594,422L1582,422L1596,395L1586,397L1598,371L1591,373L1600,346L1595,348Z" fill="#17394a"/></svg><div class="in"><h1 id="heroT">Can you make it up the mountain?</h1><p id="heroP">Live chain controls, the forecast at the pass, and which of your cars to take.</p></div></div><div class="plan"><div class="side">
 <section class="trip" id="trip">
   <div class="tripsum" id="tripSum" hidden>
     <div class="t" id="tripSumTxt"></div>
     <button class="btn sm" id="editTrip" type="button">Edit trip</button>
   </div>
-  <form class="f" id="tripForm" autocomplete="off">
+  <form class="f" id="tripForm" autocomplete="off" style="margin-top:0"><h1 id="formT">Your trip</h1>
     <label class="l">Resort
       <select id="dest"></select>
     </label>
@@ -115,28 +114,110 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .prog .s.done i{background:var(--go);border-color:var(--go)}
 .prog .s.fail i{background:var(--no);border-color:var(--no)}
 @keyframes sp{to{transform:rotate(360deg)}}
-.err{margin-top:14px;padding:14px;border-radius:14px;background:#2a1012;border:1px solid #6b2a2e;color:#ffd1d1}
+.err{margin-top:14px;padding:14px;border-radius:14px;background:#fff1f0;border:1px solid #efc3bf;color:#8c1c15}
 </style>
 <div id="prog" class="prog" hidden></div>
 <div id="err" class="err" hidden></div>
+</div><div class="res">
+<section id="idle"><div class="vh" style="margin:4px 0 14px"><div><h2 class="h">The passes right now</h2><p>Plan a trip to get a verdict for each of your cars.</p></div><div class="upd"><span id="idleUpd">Loading…</span></div></div><div class="grid" id="idleGrid"></div></section>
 
 <style>
 .verdict{margin-top:14px;border-radius:20px;padding:6px;position:relative}
-.verdict .sign{border:3px solid rgba(0,0,0,.55);border-radius:15px;padding:16px 16px 14px}
-.verdict.v-go{background:var(--go);color:#03210e}
-.verdict.v-chain{background:var(--chain);color:#251900}
-.verdict.v-no{background:var(--no);color:#2a0505}
+.verdict .sign{border:3px solid currentColor;border-radius:15px;padding:16px 16px 14px}
+.verdict.v-go{background:#1b8547;color:#fff}
+.verdict.v-chain{background:#fcc02a;color:#251900}
+.verdict.v-no{background:#c42d23;color:#fff}
 .verdict.v-unk{background:#c9d3db;color:#0f171e}
-.v-kick{font-size:14px;font-weight:700;opacity:.8}
+.v-kick{font-size:14px;font-weight:700}
 .v-big{font-size:clamp(34px,10.5vw,54px);line-height:1;font-weight:900;letter-spacing:-.5px;margin:6px 0 10px;text-wrap:balance}
 .v-sub{font-size:17px;line-height:1.35;font-weight:600}
 .v-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .v-tags span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.14)}
 .verdict.stale .sign{opacity:.35}
-.stalebox{display:none;position:absolute;inset:6px;border-radius:15px;place-items:center;text-align:center;padding:16px;background:rgba(11,16,21,.78);color:var(--ink);font-weight:800;font-size:18px}
+.stalebox{display:none;position:absolute;inset:6px;border-radius:15px;place-items:center;text-align:center;padding:16px;background:rgba(255,255,255,.9);color:var(--ink);font-weight:800;font-size:18px}
 .verdict.stale .stalebox{display:grid}
 </style>
 <section id="verdict" class="verdict" hidden></section>
+<div class="cols"><div class="colA"><section id="pass" class="card" hidden></section>
+<section id="profile" class="card" hidden>
+  <h2>The drive</h2>
+  <div class="meta" id="profMeta"></div>
+  <div class="fig" id="fig"><svg id="profSvg" role="img" aria-label="Elevation profile of the route"></svg></div>
+  <div class="legend"><span><i style="background:rgba(252,192,42,.35)"></i>Chain control area (approx.)</span><span><i style="background:#e0a100;border-radius:50%"></i>Caltrans control point</span><span><i style="background:var(--go);border-radius:50%"></i>Point with no controls</span></div>
+  <div id="routeNotes"></div>
+</section>
+<section id="weather" class="card" hidden></section>
+<section id="sources" class="card src" hidden></section></div><div class="colB"><section id="cars" class="card" hidden></section>
+<section id="leave" class="card leave" hidden></section>
+<section id="check" class="card" hidden></section></div></div>
+</div></div></div>
+<section class="view" id="view-passes" hidden>
+  <div class="vh"><div><h1>Pass conditions</h1><p>Chain controls and closures on the ten Tahoe corridors, straight from Caltrans.</p></div><div class="upd"><span id="passUpd">Loading…</span><button class="btn sm" type="button" data-refresh="passes">Refresh</button></div></div>
+  <div id="passNote"></div>
+  <div class="grid" id="passGrid"></div>
+  <h2 class="sec">Controls elsewhere in California</h2>
+  <div id="elsewhere" class="card"></div>
+</section>
+
+<section class="view" id="view-cameras" hidden>
+  <div class="vh"><div><h1>Road cameras</h1><p>Caltrans cameras can lag. Check the time printed on each picture before you trust it.</p></div><div class="upd"><span id="camUpd"></span><button class="btn sm" type="button" data-refresh="cameras">Refresh</button></div></div>
+  <div id="routeCams"></div>
+  <div class="chips" id="camChips" role="group" aria-label="Filter by highway"></div>
+  <div class="grid camgrid" id="camGrid"></div>
+</section>
+
+<section class="view" id="view-storm" hidden>
+  <div class="vh"><div><h1>Storm watch</h1><p>National Weather Service alerts for the Sierra and Tahoe, and what each pass can expect. All times Pacific.</p></div><div class="upd"><span id="stormUpd">Loading…</span><button class="btn sm" type="button" data-refresh="storm">Refresh</button></div></div>
+  <div class="stack" id="alerts"></div>
+  <h2 class="sec">Next 48 hours at the passes</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="48-hour pass forecast"><table class="fx" id="fx"></table></div>
+  <p class="meta">Snow in each column is what falls since the column before it. A weather warning isn’t a road closure, and its end time isn’t a reopening time.</p>
+</section>
+
+<section class="view" id="view-guides" hidden>
+  <div class="vh"><div><h1>Road guides</h1><p>Which way to go, where each road gets difficult, and what to use when it closes.</p></div></div>
+  <div class="two" id="startGuides"></div>
+  <h2 class="sec">By road</h2>
+  <div class="grid" id="guideGrid"></div>
+</section>
+
+<section class="view" id="view-chains" hidden>
+  <div class="vh"><div><h1>Chain guide</h1><p>What R-1, R-2 and R-3 mean for your car, and which chains fit it.</p></div></div>
+  <div class="two">
+    <div class="card"><h2>Do I need chains?</h2>
+      <div class="f">
+        <label class="l" id="cgCarRow">Car from your garage<select id="cgCar"></select></label>
+        <div class="f2"><label class="l">Drivetrain<select id="cgDrive"><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select></label>
+        <label class="l">Tires<select id="cgTire"><option value="ms">All-season marked M+S</option><option value="winter">Winter (snowflake)</option><option value="plain">All-season, no M+S mark</option><option value="summer">Summer</option><option value="unsure">Not sure</option></select></label></div>
+        <div class="f2"><label class="l">Lowest tread depth<select id="cgTread"><option value="ok">6/32" or more</option><option value="low">Less than 6/32", or not sure</option></select></label>
+        <label class="l">Tire size<input type="text" id="cgSize" placeholder="225/65R17"></label></div>
+      </div>
+      <div id="cgOut"></div>
+    </div>
+    <div class="card"><h2>What the signs mean</h2><div class="meta">Passenger cars and light trucks under 6,000 lb, not towing. Carry chains at every level.</div>
+      <div class="lvl"><span class="pill chain">R-1</span><div><b>Chains on, unless you have snow tires on at least two drive wheels.</b><span class="meta">AWD without snow-rated tires isn’t exempt.</span></div></div>
+      <div class="lvl"><span class="pill chain">R-2</span><div><b>Chains on, unless you have AWD or 4WD with snow tires on all four wheels.</b><span class="meta">Front- and rear-wheel drive cars need chains on.</span></div></div>
+      <div class="lvl"><span class="pill r3">R-3</span><div><b>Chains on every vehicle.</b><span class="meta">No exceptions. The road usually closes before it gets here.</span></div></div>
+      <div class="note">Snow tires means M+S, M/S or “Mud and Snow” on the sidewall. Keep at least 6/32" of tread. The limit with chains on is 25 or 30 mph.</div>
+      <div class="lk" style="margin-top:12px"><a href="https://dot.ca.gov/travel/winter-driving-tips/chain-controls" target="_blank" rel="noopener">Caltrans chain rules</a><a href="https://www.nvroads.com/" target="_blank" rel="noopener">Nevada 511</a></div>
+    </div>
+    <div class="card"><h2>Is my car under 6,000 lb?</h2><p class="meta">The R-1 exception goes by loaded weight: the car plus people, bags, skis and racks.</p>
+      <div class="f f2"><label class="l">Curb weight (lb)<input type="number" id="wtCurb" inputmode="numeric" min="1000" max="12000" placeholder="From the manual"></label><label class="l">People and gear (lb)<input type="number" id="wtLoad" inputmode="numeric" min="0" max="4000" value="600"></label></div>
+      <div class="out" id="wtOut"></div>
+    </div>
+    <div class="card txt"><h2>Buying and fitting chains</h2>
+      <p>Buy before you reach a control area. Installers at California checkpoints can’t sell or rent chains. Call ahead with your tire size.</p>
+      <div class="rows" style="margin-top:8px">
+        <div class="r"><span class="k">I-80 · O’Reilly Auto Parts, Auburn</span><a class="v nw" href="tel:+15308231177">(530) 823-1177</a></div>
+        <div class="r"><span class="k">US-50 · O’Reilly Auto Parts, Placerville</span><a class="v nw" href="tel:+15306269191">(530) 626-9191</a></div>
+        <div class="r"><span class="k">SR-88 · O’Reilly Auto Parts, Jackson</span><a class="v nw" href="tel:+12092233256">(209) 223-3256</a></div>
+      </div>
+      <p><b>Chains or tire socks?</b> California also allows qualifying textile socks, but local limits can apply. Check your manual for clearance and which axle to fit, and practice once at home.</p>
+      <div class="lk" style="margin-top:12px"><a href="https://peerlesschain.com/tire-chain-finder?type=tire_size" target="_blank" rel="noopener">Peerless size finder</a><a href="https://www.konigchain.com/us/snow-chains-configurator/" target="_blank" rel="noopener">König size finder</a></div>
+    </div>
+  </div>
+</section>
+
 
 <style>
 .card{margin-top:14px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -144,7 +225,7 @@ textarea{min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .card h3{margin:16px 0 6px;font-size:15px;font-weight:800;color:var(--mute)}
 .meta{color:var(--mute);font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;white-space:nowrap}
-.pill.clear{background:#123522;color:#7ef0a8}.pill.chain{background:#3a2c05;color:#ffd666}.pill.r3,.pill.closed{background:#3b1215;color:#ff9a9a}.pill.unk{background:#24303a;color:#c6d1da}
+.pill.clear{background:#ddf3e4;color:#0f5c2c}.pill.chain{background:#ffe08a;color:#4a3000}.pill.r3,.pill.closed{background:#c42d23;color:#fff}.pill.unk{background:#e6ecf0;color:#3b4c58}
 .passhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .status{margin-top:12px;padding:12px;border-radius:12px;background:var(--p2)}
 .status .big{font-size:26px;font-weight:900;line-height:1.1}
@@ -159,12 +240,12 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .cc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .cc .n{font-weight:700}.cc .w{color:var(--mute);grid-column:1/-1;font-size:13px}
 .note{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--p2);font-size:14px;color:var(--mute)}
-.note.warn{background:#2c2208;color:#ffe08a}.note.bad{background:#2c0f11;color:#ffb3b3}
+.note.warn{background:#fff6da;color:#5c3d00}.note.bad{background:#fff1f0;color:#8c1c15}
 .sign-msg{margin-top:6px;padding:8px 10px;background:#0a0a0a;border:2px solid #2a2a2a;border-radius:6px;color:#ffb347;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
 .others{margin-top:12px;display:grid;gap:6px}
 .others .o{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:8px 10px;border-radius:10px;background:var(--p2)}
 </style>
-<section id="pass" class="card" hidden></section>
+
 
 <style>
 .fig{position:relative;height:190px;margin:10px -4px 0}
@@ -172,13 +253,7 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 </style>
-<section id="profile" class="card" hidden>
-  <h2>The drive</h2>
-  <div class="meta" id="profMeta"></div>
-  <div class="fig" id="fig"><svg id="profSvg" role="img" aria-label="Elevation profile of the route"></svg></div>
-  <div class="legend"><span><i style="background:rgba(252,192,42,.35)"></i>Chain control area (approx.)</span><span><i style="background:var(--chain);border-radius:50%"></i>Caltrans control point</span><span><i style="background:var(--go);border-radius:50%"></i>Point with no controls</span></div>
-  <div id="routeNotes"></div>
-</section>
+
 
 <style>
 .wx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -187,10 +262,10 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .wx .t .v{font-size:22px;font-weight:900;line-height:1.15}
 .wx .t .s{font-size:13px;color:var(--mute)}
 .ice-high{color:var(--no)}.ice-mod{color:var(--chain)}.ice-low{color:var(--go)}
-.alert{margin-top:8px;padding:10px 12px;border-radius:10px;background:#2c0f11;color:#ffc4c4;font-size:14px}
-.alert b{color:#fff}
+.alert{margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff1f0;color:#8c1c15;font-size:14px}
+
 </style>
-<section id="weather" class="card" hidden></section>
+
 
 <style>
 .leave .when{font-size:clamp(36px,11vw,52px);font-weight:900;line-height:1;margin:6px 0}
@@ -201,7 +276,7 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .tl .e .x{font-weight:700}.tl .e .y{font-weight:900;white-space:nowrap}
 .why{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 </style>
-<section id="leave" class="card leave" hidden></section>
+
 
 <style>
 .car{margin-top:10px;border-radius:14px;background:var(--p2);padding:14px;border:2px solid transparent}
@@ -211,14 +286,14 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .car .sp{font-size:13px;color:var(--mute)}
 .car .hd>div:first-child{flex:1 1 auto}
 .vp{flex:0 0 auto;max-width:9.5em;font-weight:900;font-size:15px;padding:7px 10px;border-radius:9px;text-align:center;line-height:1.1}
-.vp.go{background:var(--go);color:#03210e}.vp.chain{background:var(--chain);color:#251900}.vp.no{background:var(--no);color:#2a0505}
+.vp.go{background:#1b8547;color:#fff}.vp.chain{background:#fcc02a;color:#251900}.vp.no{background:#c42d23;color:#fff}
 .car ul{margin:10px 0 0;padding-left:18px;font-size:15px}
 .car li{margin:3px 0}
-.flag{color:#ffb38a}
-.recbadge{display:inline-block;font-size:12px;font-weight:900;background:var(--ice);color:#04121d;border-radius:6px;padding:1px 7px;margin-bottom:4px}
+.flag{color:#a33a00}
+.recbadge{display:inline-block;font-size:12px;font-weight:900;background:var(--ice);color:#fff;border-radius:6px;padding:1px 7px;margin-bottom:4px}
 .empty{padding:16px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mute)}
 </style>
-<section id="cars" class="card" hidden></section>
+
 
 <style>
 .ck{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:2px}
@@ -229,9 +304,9 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .ck input:checked+span{opacity:.55}
 .recheck{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .recheck a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--p2);border:1px solid var(--line);font-weight:800;text-decoration:none}
-.recheck a.main{background:var(--ice);color:#04121d;border-color:var(--ice)}
+.recheck a.main{background:var(--ice);color:#fff;border-color:var(--ice)}
 </style>
-<section id="check" class="card" hidden></section>
+
 
 <style>
 .src{font-size:13px;color:var(--mute)}
@@ -240,7 +315,7 @@ summary{cursor:pointer;color:var(--ice);font-weight:700;font-size:15px;min-heigh
 .src b{color:var(--ink)}
 footer{margin-top:22px;font-size:13px;color:var(--dim)}
 </style>
-<section id="sources" class="card src" hidden></section>
+
 
 <footer>Powder Route reads Caltrans and National Weather Service data in your browser each time you check. It isn't affiliated with Caltrans, CHP or NWS. At a checkpoint, the CHP officer's call is final. Nothing is sent anywhere except the map and data lookups; your garage lives in this browser only.</footer>
 </main>
@@ -248,7 +323,7 @@ footer{margin-top:22px;font-size:13px;color:var(--dim)}
 <style>
 dialog{width:min(620px,100vw);max-width:100vw;max-height:92vh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--p1);color:var(--ink)}
 @media (min-width:700px){dialog{margin:auto;border-radius:20px}}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(19,33,44,.45)}
 .dlg{padding:16px 16px 22px}
 .dlg .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .dlg h2{margin:0;font-size:22px;font-weight:900}
@@ -261,6 +336,139 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .tools{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:420px){.f3{grid-template-columns:4.6em minmax(0,1fr)}.f3 label:last-child{grid-column:1/-1}}
+</style>
+<style>
+/* ---------- light theme layout: tabs + desktop ---------- */
+.wrap{max-width:1280px;padding:0 24px 60px}
+.top{background:rgba(255,255,255,.94)}
+.top .in{max-width:1280px;padding:0 24px;min-height:64px;flex-wrap:wrap;gap:0 16px}
+.brand{margin-right:0;color:var(--ink);text-decoration:none}
+.fresh{margin-left:auto}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-self:stretch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;color:var(--mute);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ice);border-bottom-color:var(--ice)}
+.tabs .n{background:var(--no);color:#fff;border-radius:999px;font-size:12px;line-height:18px;min-width:18px;text-align:center;padding:0 5px}
+@media(max-width:1139px){.tabs{order:9;flex:1 0 100%;margin:0 -24px;padding:0 12px;border-top:1px solid var(--line)}.top .in{min-height:56px}}
+@media(max-width:640px){.wrap{padding:0 14px 48px}.top .in{padding:0 14px}.tabs{margin:0 -14px;padding:0 4px}}
+.btn:hover:not(:disabled){border-color:#a9bac7}.btn.primary:hover:not(:disabled){background:#084a8c;border-color:#084a8c}
+.card,.trip,.prog{box-shadow:0 1px 2px rgba(19,33,44,.05)}
+
+/* page headings on the tabs */
+.vh{margin:28px 0 18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between}
+.vh h1{margin:0;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:900;letter-spacing:-.4px}
+.vh p{margin:6px 0 0;color:var(--mute);max-width:66ch}
+.vh .upd{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.sec{margin:32px 0 12px;font-size:21px;font-weight:900}
+.view .card{margin-top:0}
+
+/* planner */
+.plan{display:grid;gap:14px;margin-top:20px}
+.plan .side,.plan .res,.colA,.colB{display:flex;flex-direction:column;gap:14px;min-width:0}
+.plan .trip,.plan .prog,.plan .err,.plan .verdict,.plan .card{margin-top:0}
+.trip h1{margin:0;font-size:22px;font-weight:900;line-height:1.2}
+@media(max-width:759px){.colA,.colB{display:contents}#pass{order:1}#profile{order:2}#weather{order:3}#leave{order:4}#cars{order:5}#check{order:6}#sources{order:7}}
+@media(min-width:760px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.res>.cols{display:grid}}
+@media(max-width:759px){.res>.cols{display:flex;flex-direction:column;gap:14px}}
+@media(min-width:1000px){
+ .plan{grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+ .plan .side{position:sticky;top:84px}
+ #tripForm[hidden]{display:grid!important}#tripSum{display:none!important}
+ .verdict .sign{padding:22px 26px 20px}.v-sub{font-size:19px;max-width:60ch}
+}
+@media(min-width:700px) and (max-width:999px){#tripForm{grid-template-columns:1fr 1fr}#tripForm>h1,#tripForm>.go{grid-column:1/-1}}
+
+/* pass cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.pc{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(19,33,44,.05)}
+.pc h3{margin:0;font-size:19px;font-weight:900;line-height:1.2}
+.pc .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pc .lv{font-size:15px;font-weight:600}
+.pc .facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}.pc .facts b{color:var(--ink)}
+.pc details{margin:0}
+.lk{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;font-weight:700;margin-top:auto}
+.lk a{min-height:28px;display:inline-flex;align-items:center}
+.pill{font-size:15px}
+
+/* cameras */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--p1);font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cam{margin:0;background:var(--p1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cam a{display:block;aspect-ratio:4/3;background:#dfe7ed;position:relative;color:var(--mute);text-decoration:none}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;font-size:14px;font-weight:600}
+.cam figcaption{padding:10px 14px 12px;font-weight:800}.cam figcaption small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.camgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+
+/* storm */
+.scroll{overflow-x:auto;background:var(--p1);border:1px solid var(--line);border-radius:16px}
+.fx{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+.fx th,.fx td{padding:12px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.fx thead th{border-top:0;color:var(--mute);font-weight:700;white-space:nowrap}
+.fx tbody th{position:sticky;left:0;background:var(--p1);font-weight:800;font-size:15px;min-width:132px}.fx tbody th small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.fx .T{font-size:19px;font-weight:900;display:block;line-height:1.2}.fx .sn{font-weight:800;color:var(--ice)}
+.fx .tot{font-size:19px;font-weight:900}
+.al{border:1px solid #efc3bf;background:#fff5f4;border-radius:14px;padding:14px 16px}
+.al.watch{border-color:#ecd9a0;background:#fffaeb}
+.al h3{margin:0;font-size:18px;font-weight:900}.al p{margin:6px 0 0;font-size:15px;white-space:pre-line}
+.stack{display:grid;gap:10px}
+.quiet{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--p1);color:var(--mute)}
+
+/* chain guide */
+.two{display:grid;gap:14px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.lvl:first-of-type{border-top:0}.lvl .pill{align-self:start;font-size:17px}.lvl b{display:block}
+.card p{margin:8px 0 0}.card.txt{font-size:15px}
+.card .f{margin-top:10px}
+.out{font-size:17px;font-weight:700;margin-top:12px}
+.guide h3{color:var(--ink);font-size:19px;font-weight:900;margin:0}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:36px;max-width:none}
+.tabs a{flex:none}
+.vp.go{width:auto;min-height:0;font-size:15px;border-radius:9px}
+/* Overpass's middle dot sits tight against the next word; borrow the system one */
+@font-face{font-family:Dot;src:local("Arial"),local("Helvetica Neue"),local("Roboto"),local("Liberation Sans");unicode-range:U+00B7}
+body{font-family:Dot,Overpass,system-ui,-apple-system,"Segoe UI",sans-serif}
+.top .in{padding-top:0;padding-bottom:0}
+@media(max-width:1139px){.top .in>.brand,.top .in>.fresh,.top .in>#garageBtn{margin-top:8px;margin-bottom:8px}}
+.fx{min-width:1060px}
+.hd>.pill{flex:none}
+/* mountain header on the planner */
+main.wrap{padding-top:0}
+.hero{position:relative;margin:0 calc(50% - 50vw);height:320px;overflow:hidden;background:#1f5f9e}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,34,62,.72),rgba(8,34,62,.35) 45%,rgba(8,34,62,0) 75%)}
+.hero .in{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:62px 24px 0;color:#fff}
+.hero h1{margin:0;font-size:clamp(32px,4.4vw,54px);line-height:1.04;font-weight:900;letter-spacing:-.8px;max-width:15ch;text-wrap:balance}
+.hero p{margin:12px 0 0;font-size:clamp(16px,1.6vw,20px);max-width:38ch}
+.plan{position:relative;z-index:2;margin-top:-54px}
+.hastrip .hero{height:190px}.hastrip .hero .in{padding-top:34px}.hastrip .hero h1{font-size:clamp(26px,3.2vw,40px);max-width:none}.hastrip .hero p{margin-top:6px}
+.trip,.hastrip .verdict{box-shadow:0 6px 24px rgba(19,33,44,.12)}
+#trip input,#trip select{background:var(--p1)}
+@media(max-width:640px){.hero{height:270px}.hero .in{padding:34px 14px 0}.hastrip .hero{height:150px}.hastrip .hero .in{padding-top:22px}.plan{margin-top:-44px}}
+@media(min-width:1000px){
+ #view-planner:not(.hastrip) .plan{grid-template-columns:minmax(0,1fr);gap:28px}
+ #view-planner:not(.hastrip) .side{position:static}
+ #view-planner:not(.hastrip) .trip{padding:22px 24px 24px}
+ #view-planner:not(.hastrip) #tripForm{grid-template-columns:1.25fr 1.35fr .9fr .8fr .5fr 1.1fr auto;align-items:start;gap:14px}
+ #view-planner:not(.hastrip) #tripForm>h1{display:none}
+ #view-planner:not(.hastrip) #tripForm>.f2{display:contents}
+ #view-planner:not(.hastrip) #tripForm>.go{width:auto;padding:0 22px;min-height:46px;margin-top:25px;font-size:16px;white-space:nowrap}
+ #view-planner:not(.hastrip) #destCustomRow{grid-column:1/-1;order:9}
+ #view-planner:not(.hastrip) #idleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.vh h2.h{margin:0;font-size:26px;font-weight:900;line-height:1.1}
+/* storm banner */
+.ban{background:#a92321;color:#fff}.ban a{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;gap:4px 16px;align-items:center;color:#fff;text-decoration:none;font-size:15px;flex-wrap:wrap}
+.ban b{font-size:16px}.ban .go2{margin-left:auto;font-weight:800;text-decoration:underline}
+@media(max-width:640px){.ban a{padding:8px 14px}.ban .z{flex:1 0 100%;order:3}}
+/* cameras keep Caltrans's time stamp visible */
+.cam a{aspect-ratio:auto;min-height:150px}.cam img{height:auto;object-fit:contain}.cam .off{position:static;aspect-ratio:352/288}
+.camgrid{align-items:start}
+@media(min-width:900px){#alerts{grid-template-columns:1fr 1fr;align-items:start}#alerts>.quiet,#alerts>.note{grid-column:1/-1}}
+.al details{margin-top:4px}
+@media(max-width:999px){.hero::after{background:linear-gradient(90deg,rgba(8,34,62,.74),rgba(8,34,62,.55) 60%,rgba(8,34,62,.25))}}
 </style>
 <dialog id="garage">
   <div class="dlg">
@@ -396,7 +604,7 @@ const SZ_RAW={
 const SZ={};Object.entries(SZ_RAW).forEach(([p,s])=>s.split(' ').forEach(k=>SZ[k]='SZ'+p));
 
 const CC_DISTRICTS=[1,2,3,6,7,8,9,10,11];
-const LV_TXT={0:'No chain controls',1:'Chains, cables or snow tires on the drive axle. 4WD/AWD exempt.',2:'Chains required, except 4WD/AWD with snow tires on all four wheels.',3:'Chains required on every vehicle. No exceptions.',4:'Traffic is being held.',5:'Road closed.'};
+const LV_TXT={0:'No chain controls',1:'Chains required, except cars with snow tires on at least two drive wheels.',2:'Chains required, except 4WD/AWD with snow tires on all four wheels.',3:'Chains required on every vehicle. No exceptions.',4:'Traffic is being held.',5:'Road closed.'};
 
 /* ---------- utilities ---------- */
 const $=s=>document.querySelector(s);
@@ -538,7 +746,7 @@ async function fetchExtra(districts,route,kmFrom,win){const out={cms:[],lcs:[],a
    out.cms.push(...onRoute(route,items,0.6,true).filter(c=>c.out&&c.km>=kmFrom));}catch(e){out.failed.push('signs D'+d);}
   try{const j=await getJSON('https://cwwp2.dot.ca.gov/data/d'+d+'/lcs/lcsStatusD'+n+'.json',{timeout:25000});const now=Date.now()/1000;
    const items=[];(j.data||[]).forEach(x=>{const l=x.lcs;if(!l)return;const c=l.closure||{},ts=c.closureTimestamp||{};const b=(l.location&&l.location.begin)||{},e=(l.location&&l.location.end)||{};
-    if(/ramp|connector/i.test(c.facility||''))return;const flagged=/avalanche|snow|storm|emergency|slide|rock|weather|chain/i.test(c.typeOfWork||'');
+    if(/ramp|connector|rest area/i.test(c.facility||''))return;const flagged=/avalanche|snow|storm|emergency|slide|rock|weather|chain/i.test(c.typeOfWork||'');
     if(!flagged&&!/^(Full|One-Way Traffic|Alternating Lanes)$/i.test(c.typeOfClosure||''))return;
     if((c.code1098&&c.code1098.isCode1098==='true')||(c.code1022&&c.code1022.isCode1022==='true'))return;
     const s=+ts.closureStartEpoch,en=ts.isClosureEndIndefinite==='true'?Infinity:+ts.closureEndEpoch;if(!s||en<win[0]/1000||s>win[1]/1000)return;
@@ -554,7 +762,7 @@ function ser(prop){const f=conv(prop);return((prop&&prop.values)||[]).map(v=>{co
 const at=(S,t)=>{const x=S.find(x=>t>=x.a&&t<x.b);return x?x.v:null;};
 function sumOver(S,a,b){let tot=0,cov=0;S.forEach(x=>{const o=Math.min(b,x.b)-Math.max(a,x.a);if(o>0&&typeof x.v==='number'){tot+=x.v*o/(x.b-x.a);cov+=o;}});return cov>0?tot:null;}
 function extOver(S,a,b,fn){let r=null;S.forEach(x=>{if(x.b>a&&x.a<b&&typeof x.v==='number')r=r==null?x.v:fn(r,x.v);});return r;}
-const gridCache={};
+const gridCache={};setInterval(()=>{Object.keys(gridCache).forEach(k=>delete gridCache[k]);},10*60e3);
 async function nwsGrid(p){const pt=await getJSON('https://api.weather.gov/points/'+p[0].toFixed(4)+','+p[1].toFixed(4),{timeout:15000});const P=pt.properties;const key=P.gridId+P.gridX+','+P.gridY;
  if(!gridCache[key])gridCache[key]=getJSON(P.forecastGridData,{timeout:20000,retries:2}).then(g=>{const q=g.properties;return{key,office:P.gridId,city:P.relativeLocation&&P.relativeLocation.properties&&P.relativeLocation.properties.city,upd:Date.parse(q.updateTime),elevFt:q.elevation&&q.elevation.value*3.28084,
   temp:ser(q.temperature),wind:ser(q.windSpeed),gust:ser(q.windGust),snow:ser(q.snowfallAmount),qpf:ser(q.quantitativePrecipitation),pop:ser(q.probabilityOfPrecipitation),snowLvl:ser(q.snowLevel),wx:ser(q.weather),ice:ser(q.iceAccumulation),at:Date.now(),link:'https://forecast.weather.gov/MapClick.php?lat='+p[0].toFixed(4)+'&lon='+p[1].toFixed(4)};});
@@ -595,7 +803,7 @@ function chainFor(v){const t=tireKey(v.tire);if(!t)return{ok:false,msg:'Couldn�
  if(!p)return{ok:false,size:t.pretty,msg:t.pretty+' isn’t in our Super Z6 table. Check the chain package or Peerless’s fit chart for your exact size.'};return{ok:true,size:t.pretty,part:p,name:'Peerless Super Z6 '+p};}
 function driveWheels(v){if(v.drive==='FWD')return'front wheels';if(v.drive==='RWD')return'rear wheels';return'axle your owner’s manual names (front on most FWD-based AWD like Subaru, RAV4, CR-V)';}
 function verdictFor(v,plan,wx){const awd=v.drive==='AWD'||v.drive==='4WD';const snowT=v.tireType==='winter'||(v.tireType==='all-season'&&v.ms);const flags=[];let req,why='';const L=plan==null?2:Math.min(plan,3);
- if(L<=0)req='carry';else if(L===1)req=(awd||snowT)?'carry':'on';else if(L===2)req=(awd&&snowT)?'carry':'on';else req='on';
+ if(L<=0)req='carry';else if(L===1)req=snowT?'carry':'on';else if(L===2)req=(awd&&snowT)?'carry':'on';else req='on';
  const snowy=(L>=1)||(wx&&((wx.snow12||0)>0.2||wx.ice>=1));const cold=wx&&wx.T!=null&&wx.T<=40;let v_='go';
  if(req==='on')v_='chain';
  if(req==='on'&&v.sae==='none'){v_='no';why='Chains will be required, and this car’s manual says no chains.';}
@@ -604,8 +812,8 @@ function verdictFor(v,plan,wx){const awd=v.drive==='AWD'||v.drive==='4WD';const 
  if(v.drive==='RWD'&&snowy)flags.push('Rear-wheel drive: high risk on snow and ice even with chains. Expect fishtailing on climbs.');
  if(v.sae==='unknown'&&req!=='carry')flags.push('Check your owner’s manual for chain clearance. Class S cables like the Super Z6 fit most cars.');
  if(req==='on'&&L===1&&v.tireType==='all-season'&&!v.ms)flags.push('If your all-seasons are marked M+S with 6/32" of tread, R-1 lets you through without chains on.');
- if(L>=2&&awd&&v.tireType==='all-season'&&!v.ms)flags.push('AWD alone doesn’t exempt you under R-2. You need M+S or snowflake tires on all four wheels.');
- if(L>=2&&awd&&snowT)flags.push('AWD with snow tires passes R-2, but CHP can still require chains. Carry them and know how to install.');
+ if(L>=2&&awd&&v.tireType==='all-season'&&!v.ms)flags.push('AWD alone doesn’t exempt you. You need M+S or snowflake tires on all four wheels.');
+ if(L===2&&awd&&snowT)flags.push('AWD with snow tires passes R-2, but CHP can still require chains. Carry them and know how to install.');
  const label={go:'GO',chain:'GO WITH CHAINS ON',no:'DON’T TAKE THIS CAR'}[v_];return{v:v_,label,req,why,flags,risk:flags.filter(f=>/high risk/i.test(f)).length};}
 function rankCars(cars,plan,wx,party,gear){const list=cars.map(v=>{const vd=verdictFor(v,plan,wx);const cap=capFor(v,gear);return{v,vd,cap,fits:cap>=party,chain:chainFor(v)};});
  list.forEach(x=>{x.score=({go:0,chain:10,no:100})[x.vd.v]+(x.fits?0:30)+x.vd.risk*6+({'4WD':0,AWD:0,FWD:2,RWD:4})[x.v.drive]+({winter:0,'all-season':1,summer:5})[x.v.tireType];});
@@ -617,20 +825,20 @@ function rankCars(cars,plan,wx,party,gear){const list=cars.map(v=>{const vd=verd
  return{list,rec,capNote};}
 
 /* ---------- main run ---------- */
-let S=null;let running=false;
+let S=null;let running=false;let tab='';
 const PSTEPS=[['geo','Finding your start point'],['route','Working out the route and which pass it crosses'],['cal','Reading live Caltrans chain controls'],['nws','Pulling the NWS forecast for the pass'],['think','Checking each car']];
 function prog(id,state){const box=$('#prog');box.hidden=false;if(!box.childElementCount)box.innerHTML=PSTEPS.map(s=>'<div class="s" data-s="'+s[0]+'"><i></i><span>'+esc(s[1])+'</span></div>').join('');const el=box.querySelector('[data-s="'+id+'"]');if(el)el.className='s '+(state||'on');}
 function showErr(msg){const e=$('#err');e.hidden=!msg;e.textContent=msg||'';}
 
 async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){showErr(e.message);return;}
- running=true;showErr('');$('#runBtn').disabled=true;$('#prog').innerHTML='';
+ running=true;showErr('');$('#idle').hidden=true;$('#view-planner').classList.add('hastrip');$('#heroT').textContent=inp.from.split(',')[0]+' to '+((RES[inp.destId]||{}).name||'your destination');$('#heroP').textContent=fD(inp.dep)+', leaving '+fT(inp.dep);$('#runBtn').disabled=true;$('#prog').innerHTML='';
  ['verdict','pass','profile','weather','leave','cars','check','sources'].forEach(id=>$('#'+id).hidden=true);
  const R={inp,errs:[],started:Date.now()};
  try{
   prog('geo');let origin=store.get('here',null);origin=(origin&&origin.text===inp.from)?origin:await geocode(inp.from);$('#fromHint').textContent='Starting at '+origin.label;
   let dest=inp.destId==='custom'?await geocode(inp.destCustom):RES[inp.destId];R.origin=origin;R.dest=dest;prog('geo','done');
   prog('route');const month=laParts(inp.dep).m;const route=await findRoute([origin.lat,origin.lon],[dest.lat,dest.lon],month);R.route=route;R.routeAt=Date.now();
-  const [prof,cc]=await Promise.all([profile(route).catch(e=>{R.errs.push('Elevation profile unavailable ('+e.message+').');return null;}),fetchCC().catch(e=>({err:e}))]);R.prof=prof;
+  const [prof,cc]=await Promise.all([profile(route).catch(e=>{R.errs.push('Elevation profile unavailable ('+e.message+').');return null;}),fetchCC().then(c=>CCL=c).catch(e=>({err:e}))]);R.prof=prof;
   prog('route','done');prog('cal');
   let on=[];if(cc.err){R.ccErr=cc.err.message;}else{R.cc=cc;on=onRoute(route,cc.recs.filter(c=>c.inService),0.6,true);}
   const passes=detectPasses(route,prof,on,dest.name||'');R.passes=passes;
@@ -676,10 +884,10 @@ async function run(){if(running)return;let inp;try{inp=readInputs();}catch(e){sh
      const s=Math.min(rate,2)*4+(c.dark?1.2:0)+c.ice*1.1+((c.gust||0)>=45?1:(c.gust||0)>=30?0.4:0)+(c.T<=20?0.5:0);if(s>=sc){sc=s;detail={p,eta,c};}});
     if(detail)cands.push({k,dep,score:sc+(k>0?0.3:0.2)*Math.abs(k),raw:sc,detail});}
    const base=cands.find(c=>c.k===0);const best=cands.slice().sort((a,b)=>a.score-b.score)[0];R.leave={cands,base,best:(base&&best&&best!==base&&base.score-best.score>=0.9)?best:base||best};}
-  R.extra=null;R.extraPending=districts.size>0;R.finished=Date.now();prog('think','done');S=R;render();
+  R.extra=null;R.extraPending=districts.size>0;R.finished=Date.now();prog('think','done');S=R;render();if(tab==='cameras')renderRouteCams();
   extraP.then(x=>{R.extra=x;R.extraPending=false;if(S===R)renderPass(R);});
   setTimeout(()=>{$('#prog').hidden=true;},600);collapseTrip(true);
- }catch(e){console.error(e);showErr(e.message||String(e));}
+ }catch(e){console.error(e);showErr(e.message||String(e));$('#prog').hidden=true;S=null;$('#idle').hidden=false;$('#view-planner').classList.remove('hastrip');$('#heroT').textContent='Can you make it up the mountain?';$('#heroP').textContent='Live chain controls, the forecast at the pass, and which of your cars to take.';loadPasses();}
  finally{running=false;$('#runBtn').disabled=false;}}
 
 /* ---------- render ---------- */
@@ -695,9 +903,9 @@ function render(){const R=S;if(!R)return;const inp=R.inp;const rk=R.rk;const rec
  else if(!rec){cls='v-no';big='DON’T DRIVE';sub='None of your cars is safe or legal for '+esc(lvName(plan))+' on '+esc(passTxt)+'.';}
  else{cls=rec.vd.v==='chain'?'v-chain':'v-go';big=rec.vd.label;const fc=R.on.find(c=>c.out&&c.lv!=null&&c.lv>=1);sub='Take the <b>'+esc(carName(rec.v))+'</b>. Plan for <b>'+esc(lvName(plan))+'</b> on '+esc(passTxt)+'. '+(rec.vd.req==='on'?'Chains go on'+(fc?' at '+esc(title(fc.name)):' at the first control point')+'.':plan>=1?'Chains must be in the car.':'Carry chains anyway.')+(rk.capNote?' '+esc(rk.capNote):'');}
  if(R.ccErr&&!(closedNow)){cls=cls==='v-go'?'v-unk':cls;}
- const tags=[];tags.push(R.ccErr?'Caltrans unreachable: forecast only':'Live Caltrans status');if(P&&P.c)tags.push('Forecast for '+fT(P.eta)+' crossing');if(closedNow)tags.push('Closed right now');if(R.errs.length)tags.push('Some data missing');
+ const tags=[];tags.push(R.ccErr?'Caltrans unreachable: forecast only':'Live Caltrans status');if(P&&P.c)tags.push('Forecast for '+fT(P.eta)+' crossing');if(closedNow)tags.push('Closed right now');if(P)(P.alerts||[]).filter(a=>/warning/i.test(a.event)&&P.eta<Date.parse(a.ends||a.expires)&&P.eta>=Date.parse(a.onset||a.effective)).slice(0,1).forEach(a=>{tags.push(esc(a.event)+' when you cross');});if(R.errs.length)tags.push('Some data missing');
  const v=$('#verdict');v.className='verdict '+cls;v.hidden=false;
- v.innerHTML='<div class="sign"><div class="v-kick">'+esc(tripDay)+' · '+esc(R.dest.name||R.dest.label)+'</div><div class="v-big">'+big+'</div><div class="v-sub">'+sub+'</div><div class="v-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
+ v.innerHTML='<div class="sign"><div class="v-kick">'+esc(tripDay)+' · '+esc(R.dest.name||R.dest.label)+'</div><div class="v-big">'+big+'</div><div class="v-sub">'+sub+'</div><div class="v-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="stalebox"><div>These conditions are over 90 minutes old.<br><button class="btn primary" type="button" data-recheck style="margin-top:10px">Re-check now</button></div></div>';
  renderPass(R);renderProfile(R);renderWx(R);renderLeave(R);renderCars(R);renderCheck(R);renderSources(R);tick();}
 
 function ccRow(c){return'<div class="cc"><span class="n">'+esc(title(c.name))+' <span class="meta">· '+esc(c.route)+' '+esc(c.dir)+'bound</span></span><span class="pill '+lvCls(c.lv)+'">'+esc(c.code)+'</span><span class="w">'+(c.info?esc(c.info)+' · ':'')+'Since '+esc(fWhen(c.since))+' · '+ft(c.elev)+' ft'+(c.out?'':' · return direction')+'</span></div>';}
@@ -723,18 +931,18 @@ let ro=null;
 function renderProfile(R){const el=$('#profile');el.hidden=false;const r=R.route;
  $('#profMeta').textContent=mi(r.km)+' mi · '+dur(R.freeDur)+' with clear roads · plan on about '+dur(R.planDur)+' · '+(r.via?'via '+r.via+' · ':'')+'route '+r.src;
  $('#routeNotes').innerHTML=(r.notes||[]).map(n=>'<div class="note warn">'+esc(n)+'</div>').join('')+R.errs.map(n=>'<div class="note">'+esc(n)+'</div>').join('');
- $('#fig').hidden=!R.prof;if(!ro){ro=new ResizeObserver(()=>drawProfile());ro.observe($('#fig'));}drawProfile();}
+ $('#fig').hidden=!R.prof;$('#profile .legend').hidden=!R.prof;if(!ro){ro=new ResizeObserver(()=>drawProfile());ro.observe($('#fig'));}drawProfile();}
 function drawProfile(){const R=S;if(!R||!R.prof)return;const svg=$('#profSvg'),fig=$('#fig');const W=fig.clientWidth,Hh=fig.clientHeight;if(!W||!Hh)return;
  const P=R.prof,tot=P[P.length-1].km;const fts=P.map(s=>s.ft);const lo=Math.max(0,Math.floor(Math.min(...fts)/1000)*1000),hi=Math.ceil((Math.max(...fts)+900)/1000)*1000;
  const pl=6,pr=6,pt=30,pb=20;const X=k=>pl+(W-pl-pr)*k/tot,Y=f=>pt+(Hh-pt-pb)*(1-(f-lo)/(hi-lo));const elevAt=k=>{let a=P[0];for(const s of P){if(s.km>=k){const f=(k-a.km)/((s.km-a.km)||1);return a.ft+(s.ft-a.ft)*f;}a=s;}return P[P.length-1].ft;};
  let line='';P.forEach((s,i)=>line+=(i?'L':'M')+X(s.km).toFixed(1)+','+Y(s.ft).toFixed(1));const area=line+'L'+X(tot)+','+(Hh-pb)+'L'+X(0)+','+(Hh-pb)+'Z';
- let zones='';const act=R.on.filter(c=>c.lv!=null&&c.lv>=1);R.passes.forEach(p=>{const mine=act.filter(c=>c.pass===p);if(!mine.length&&!(p.plan>=1))return;const ks=mine.map(c=>c.km);const a=ks.length?Math.min(...ks):p.km-12,b=Math.min(tot,Math.max(ks.length?Math.max(...ks):p.km+6,p.km+4));zones+='<rect x="'+X(a).toFixed(1)+'" y="'+pt+'" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(Hh-pt-pb)+'" fill="rgba(252,192,42,.18)"/>';});
- const dots=R.on.filter(c=>c.out).map(c=>'<circle cx="'+X(c.km).toFixed(1)+'" cy="'+Y(elevAt(c.km)).toFixed(1)+'" r="4.5" fill="'+(c.lv==null?'#8e9aa5':c.lv>=3?'#f25757':c.lv>=1?'#fcc02a':'#2fca6b')+'" stroke="#0b1015" stroke-width="1.5"/>').join('');
+ let zones='';const act=R.on.filter(c=>c.lv!=null&&c.lv>=1);R.passes.forEach(p=>{const mine=act.filter(c=>c.pass===p);if(!mine.length&&!(p.plan>=1))return;const ks=mine.map(c=>c.km);const a=ks.length?Math.min(...ks):p.km-12,b=Math.min(tot,Math.max(ks.length?Math.max(...ks):p.km+6,p.km+4));zones+='<rect x="'+X(a).toFixed(1)+'" y="'+pt+'" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(Hh-pt-pb)+'" fill="rgba(252,192,42,.30)"/>';});
+ const dots=R.on.filter(c=>c.out).map(c=>'<circle cx="'+X(c.km).toFixed(1)+'" cy="'+Y(elevAt(c.km)).toFixed(1)+'" r="4.5" fill="'+(c.lv==null?'#8e9aa5':c.lv>=3?'#c42d23':c.lv>=1?'#e0a100':'#1b8547')+'" stroke="#fff" stroke-width="1.5"/>').join('');
  const narrow=W<420;let labels='';let lastX=-1e9;R.passes.slice().sort((a,b)=>(b.hp?b.hp.ft:b.elev)-(a.hp?a.hp.ft:a.elev)).slice(0,narrow?1:3).sort((a,b)=>a.km-b.km).forEach(p=>{const k=p.hp?p.hp.km:p.km;const x=X(k),y=Y(elevAt(k));if(Math.abs(x-lastX)<110)return;lastX=x;const anchor=x<70?'start':x>W-70?'end':'middle';const nm=p.generic?(p.hwy||'High point'):p.name;
-  labels+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+(y-4).toFixed(1)+'" y2="'+(pt-8)+'" stroke="#9fb0bd" stroke-width="1" stroke-dasharray="2 3"/><text x="'+x.toFixed(1)+'" y="'+(pt-12)+'" fill="#eef3f7" font-size="13" font-weight="800" text-anchor="'+anchor+'">'+esc(nm)+' · '+ft(p.hp?p.hp.ft:p.elev)+' ft</text>';});
- const axis='<text x="'+pl+'" y="'+(Hh-4)+'" fill="#6f808d" font-size="12">'+esc((R.origin.label||'Start').split(',')[0])+'</text><text x="'+(W-pr)+'" y="'+(Hh-4)+'" fill="#6f808d" font-size="12" text-anchor="end">'+esc(R.dest.name||'Resort')+' · '+mi(tot)+' mi</text>'+(narrow?'':'<text x="'+(W/2)+'" y="'+(Hh-4)+'" fill="#6f808d" font-size="12" text-anchor="middle">'+mi(tot/2)+' mi</text>')+'<text x="'+(pl+2)+'" y="'+(Y(hi)+12)+'" fill="#6f808d" font-size="11">'+ft(hi)+' ft</text>';
+  labels+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+(y-4).toFixed(1)+'" y2="'+(pt-8)+'" stroke="#6b7d8a" stroke-width="1" stroke-dasharray="2 3"/><text x="'+x.toFixed(1)+'" y="'+(pt-12)+'" fill="#13212c" font-size="13" font-weight="800" text-anchor="'+anchor+'">'+esc(nm)+' · '+ft(p.hp?p.hp.ft:p.elev)+' ft</text>';});
+ const axis='<text x="'+pl+'" y="'+(Hh-4)+'" fill="#4a5d6b" font-size="12">'+esc((R.origin.label||'Start').split(',')[0])+'</text><text x="'+(W-pr)+'" y="'+(Hh-4)+'" fill="#4a5d6b" font-size="12" text-anchor="end">'+esc(R.dest.name||'Resort')+' · '+mi(tot)+' mi</text>'+(narrow?'':'<text x="'+(W/2)+'" y="'+(Hh-4)+'" fill="#4a5d6b" font-size="12" text-anchor="middle">'+mi(tot/2)+' mi</text>')+'<text x="'+(pl+2)+'" y="'+(Y(hi)+12)+'" fill="#4a5d6b" font-size="11">'+ft(hi)+' ft</text>';
  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);
- svg.innerHTML='<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".9"/><stop offset=".35" stop-color="#8fd0ff" stop-opacity=".45"/><stop offset="1" stop-color="#8fd0ff" stop-opacity=".04"/></linearGradient></defs><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'" stroke="#24313c"/>'+zones+'<path d="'+area+'" fill="url(#pg)"/><path d="'+line+'" fill="none" stroke="#eef3f7" stroke-width="2"/>'+dots+labels+axis;}
+ svg.innerHTML='<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5cad" stop-opacity=".30"/><stop offset=".35" stop-color="#0b5cad" stop-opacity=".16"/><stop offset="1" stop-color="#0b5cad" stop-opacity=".03"/></linearGradient></defs><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(hi)+'" y2="'+Y(hi)+'" stroke="#d9e2e9"/>'+zones+'<path d="'+area+'" fill="url(#pg)"/><path d="'+line+'" fill="none" stroke="#0b5cad" stroke-width="2"/>'+dots+labels+axis;}
 
 function tile(k,v,s,cls){return'<div class="t"><div class="k">'+esc(k)+'</div><div class="v '+(cls||'')+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';}
 function renderWx(R){const el=$('#weather');el.hidden=false;const P=R.primary;let h='<h2>Weather at the crossing</h2>';
@@ -747,9 +955,9 @@ function renderWx(R){const el=$('#weather');el.hidden=false;const P=R.primary;le
   tile('Ice risk',iceTxt,esc(c.ice?((c.wet?'Wet or snowy road':'Refreeze')+(c.dark?', dark':'')+', '+Math.round(c.T)+'°F'):'Above freezing or dry'),iceCls)+
   tile('New snow, 12 h before','<span class="tn">'+inch(c.snow12)+'</span>','While crossing: '+inch(c.snowNow))+
   tile('Wind',c.wind!=null?'<span class="tn">'+Math.round(c.wind)+' mph</span>':'n/a',c.gust!=null?'Gusts '+Math.round(c.gust)+' mph':'')+
-  tile('Conditions',esc(c.text||'n/a'),c.pop!=null?'Chance of precip '+Math.round(c.pop)+'%':'')+
+  tile('Conditions',esc((c.text||'n/a').split(', then ')[0]),c.pop!=null?'Chance of precip '+Math.round(c.pop)+'%':'')+
   tile('Sunrise at the pass','<span class="tn">'+esc(fT(c.sun.rise))+'</span>',c.lvl!=null?'Snow level ~'+ft(Math.round(c.lvl/100)*100)+' ft':'')+'</div>';
-  if(c.ice===2)h+='<div class="note warn">You hit the pass '+(c.dark?'in the dark ':'')+'at '+Math.round(c.T)+'°F on a '+(c.wet?'wet or snowy':'refrozen')+' road: expect black ice on shaded curves and bridges. See the leave-time suggestion below.</div>';}
+  if(c.ice===2)h+='<div class="note warn">You hit the pass '+(c.dark?'in the dark ':'')+'at '+Math.round(c.T)+'°F on a '+(c.wet?'wet or snowy':'refrozen')+' road: expect black ice on shaded curves and bridges. See “When to leave.”</div>';}
  const al=[];R.passes.forEach(p=>(p.alerts||[]).forEach(a=>{if(!al.some(x=>x.id===a.id))al.push(a);}));
  al.filter(a=>!a.ends||Date.parse(a.ends)>R.inp.dep-6*H).slice(0,3).forEach(a=>{h+='<div class="alert"><b>'+esc(a.event)+'</b>'+(a.onset?' · '+esc(fDT(Date.parse(a.onset))):'')+(a.ends||a.expires?' to '+esc(fDT(Date.parse(a.ends||a.expires))):'')+(a.headline?'<div>'+esc(a.headline)+'</div>':'')+'</div>';});
  const dg=R.destGrid;if(dg){const arr=R.arrive;const T=at(dg.temp,arr);const sn=sumOver(dg.snow,R.inp.dep,arr+8*H);
@@ -839,7 +1047,7 @@ function showForm(v){const f=$('#vForm');editing=v;f.hidden=!v;$('#gList').hidde
 $('#vForm').addEventListener('input',e=>{if(['body','rack','tireType'].includes(e.target.name))capHint();});
 $('#vForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const tk=tireKey(f.tire.value);if(!tk){f.tire.setCustomValidity('Use the format 215/50R17');f.tire.reportValidity();return;}f.tire.setCustomValidity('');
  const v={id:editing.id||('c'+Date.now().toString(36)),year:f.year.value.trim(),make:f.make.value.trim(),model:f.model.value.trim(),trim:f.trim.value.trim(),body:f.body.value,drive:f.drive.value,tire:tk.pretty,tireType:f.tireType.value,ms:f.tireType.value==='all-season'&&f.ms.checked,sae:f.sae.value,rack:f.rack.checked,cap:f.cap.value?String(Math.max(1,Math.min(9,parseInt(f.cap.value,10)))):''};
- const list=cars();const i=list.findIndex(x=>x.id===v.id);if(i>=0)list[i]=v;else list.push(v);store.set('cars',list);showForm(null);renderGarage();rerank();});
+ const list=cars();const i=list.findIndex(x=>x.id===v.id);if(i>=0)list[i]=v;else list.push(v);store.set('cars',list);showForm(null);renderGarage();rerank();loadChains();});
 $('#vForm').tire.addEventListener('input',e=>e.target.setCustomValidity(''));
 $('#vCancel').addEventListener('click',()=>{showForm(null);renderGarage();});
 $('#gAdd').addEventListener('click',()=>showForm({}));
@@ -861,8 +1069,141 @@ $('#from').addEventListener('input',()=>{$('#fromHint').textContent='';});
 $('#locate').addEventListener('click',()=>{if(!navigator.geolocation){$('#fromHint').textContent='Location isn’t available in this browser.';return;}$('#fromHint').textContent='Finding you…';
  navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;let label='My location';try{const j=await getJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat='+lat+'&lon='+lon,{timeout:8000,retries:0});const a=j.address||{};label=[a.city||a.town||a.village||a.suburb,a.state].filter(Boolean).join(', ')||label;}catch(e){}
   $('#from').value=label;store.set('here',{text:label,lat,lon,label});$('#fromHint').textContent='Using your current location.';},err=>{$('#fromHint').textContent='Couldn’t get your location ('+err.message+'). Type a city instead.';},{timeout:10000,maximumAge:300000});});
+/* ---------- tabs: passes, cameras, storm watch, guides, chain guide ---------- */
+const QM='https://quickmap.dot.ca.gov/',NV511='https://www.nvroads.com/';
+const ext=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
+const hwyRpt=n=>'https://roads.dot.ca.gov/roadscell.php?roadnumber='+n;
+// Corridors: Caltrans control points are matched by highway number and location.
+const CORR=[
+ {id:'donner',name:'Donner Summit',hwy:'I-80',num:'80',area:'Colfax to Truckee',elev:7239,d:[3],box:[39,39.5,-121,-120.2],wx:[39.3399,-120.3470],cam:'80'},
+ {id:'echo',name:'Echo Summit',hwy:'US-50',num:'50',area:'Placerville to South Lake Tahoe',elev:7382,d:[3],box:[38.6,39,-120.8,-119.9],wx:[38.8126,-120.0303],cam:'50'},
+ {id:'carson',name:'Carson Pass',hwy:'SR-88',num:'88',area:'Jackson to Kirkwood and Hope Valley',elev:8574,d:[10],box:[38.3,38.9,-120.8,-119.7],wx:[38.6947,-119.9898],cam:'88'},
+ {id:'rose',name:'Mt. Rose Highway',hwy:'NV-431',num:'431',area:'Reno to Incline Village',elev:8911,nv:true,wx:[39.3137,-119.8885]},
+ {id:'luther',name:'Luther Pass',hwy:'SR-89',num:'89',area:'Hope Valley to Meyers',elev:7740,d:[3,10],box:[38.7,38.865,-120.1,-119.8],wx:[38.7895,-119.9440]},
+ {id:'emerald',name:'Emerald Bay',hwy:'SR-89',num:'89',area:'South Lake Tahoe to Tahoma',d:[3],box:[38.9,39.09,-120.2,-119.95],wx:[38.9546,-120.1100],cam:'89'},
+ {id:'river',name:'Truckee River',hwy:'SR-89',num:'89',area:'Tahoe City to Truckee',d:[3],box:[39.09,39.335,-120.3,-120.1],wx:[39.1968,-120.2000],cam:'89'},
+ {id:'brockway',name:'Brockway Summit',hwy:'SR-267',num:'267',area:'Truckee to Kings Beach',elev:7199,d:[3],box:[39.2,39.4,-120.25,-119.98],wx:[39.2620,-120.0690],cam:'267'},
+ {id:'north',name:'North Shore',hwy:'SR-28',num:'28',area:'Tahoe City to Crystal Bay',d:[3],box:[39.1,39.3,-120.2,-119.98],wx:[39.2360,-120.0260],cam:'28'},
+ {id:'stateline',name:'Truckee to Nevada',hwy:'I-80',num:'80',area:'Truckee to the state line',d:[3],box:[39.3,39.6,-120.2,-119.95],wx:[39.3950,-120.0240]}
+];
+const inBox=(c,k)=>c.num===k.num&&c.lat>=k.box[0]&&c.lat<=k.box[1]&&c.lon>=k.box[2]&&c.lon<=k.box[3];
+let CCL=null,ccBusy=null;
+function getCC(maxAge){if(CCL&&Date.now()-CCL.at<maxAge)return Promise.resolve(CCL);if(!ccBusy)ccBusy=fetchCC().then(c=>CCL=c).finally(()=>{ccBusy=null;});return ccBusy;}
+function corrState(k,cc){if(k.nv)return{lv:null,label:'Check NV 511',txt:'Nevada reports this road, not Caltrans.'};
+ if(!cc)return{lv:null,label:'Unknown',txt:'Caltrans didn’t answer, so status is unknown, not clear.'};
+ const pts=cc.recs.filter(c=>c.inService&&inBox(c,k)),w=worst(pts),miss=k.d.filter(d=>cc.failed.includes(d));
+ if(!w)return{lv:null,label:'Not reported',txt:miss.length?'The Caltrans feed for this area didn’t answer.':'Caltrans has no reading here right now.',pts};
+ if(w.lv===0&&miss.length)return{lv:null,label:'Unknown',txt:'Part of the Caltrans feed didn’t answer.',pts};
+ const same=pts.filter(c=>c.lv===w.lv),dirs=[...new Set(same.map(c=>c.dir).filter(Boolean))];const quiet=pts.filter(c=>c.lv==null).length;
+ const all=[...new Set(pts.filter(c=>c.lv!=null).map(c=>c.dir).filter(Boolean))];
+ let txt=w.lv===0?(w.info?'No chain controls for cars. '+w.info+'.':'No chain controls posted'):(LV_TXT[w.lv]||w.desc||'');
+ if(w.lv>0&&all.length>1&&dirs.length===1)txt+=' '+dirs[0]+'bound only.';
+ if(w.lv===0&&quiet)txt+=' ('+quiet+' of '+pts.length+' points not reporting)';
+ return{lv:w.lv,label:w.lv===0?'No controls':w.code,txt,since:w.lv>0?w.since:null,where:w.lv>0?w.name:'',pts};}
+const WXC={};
+function getWx(k){const c=WXC[k.id];if(c&&Date.now()-c.at<10*60e3)return c.p;const p=nwsGrid(k.wx);WXC[k.id]={at:Date.now(),p};p.catch(()=>{if(WXC[k.id]&&WXC[k.id].p===p)delete WXC[k.id];});return p;}
+function wxFacts(k,g){const t=Date.now(),T=at(g.temp,t),s=sumOver(g.snow,t,t+24*H),gu=extOver(g.gust,t,t+24*H,Math.max);
+ return[T!=null?'<span><b>'+Math.round(T)+'°F</b> now</span>':'',s!=null?'<span><b>'+inch(s)+'</b> snow in 24 h</span>':'',gu!=null?'<span>Gusts to <b>'+Math.round(gu)+' mph</b></span>':''].join('');}
+function passCard(k,cc,brief){const s=corrState(k,cc);
+ return'<article class="pc"><div class="hd"><div><h3>'+esc(k.name)+'</h3><div class="meta">'+esc(k.hwy)+' · '+esc(k.area)+(k.elev&&!brief?' · '+ft(k.elev)+' ft':'')+'</div></div><span class="pill '+lvCls(s.lv)+'">'+esc(s.label)+'</span></div>'+
+ '<div><div class="lv">'+esc(s.txt)+'</div>'+(s.since?'<div class="meta">Since '+esc(fWhen(s.since))+' at '+esc(title(s.where))+'</div>':'')+'</div>'+
+ '<div class="facts" data-wx="'+k.id+'">Loading forecast…</div>'+
+ (!brief&&s.pts&&s.pts.length?'<details><summary>'+s.pts.length+' control point'+(s.pts.length>1?'s':'')+'</summary>'+s.pts.slice().sort((a,b)=>a.lon-b.lon).map(c=>ccRow({...c,out:true})).join('')+'</details>':'')+
+ (brief?'':'<div class="lk">'+(k.nv?ext(NV511,'Nevada 511'):ext(hwyRpt(k.num),'Caltrans '+k.hwy+' report'))+(k.cam?'<a href="#cameras" data-cam="'+k.cam+'">Cameras</a>':'')+'</div>')+'</article>';}
+function fillWx(root){root.querySelectorAll('[data-wx]').forEach(el=>{const k=CORR.find(c=>c.id===el.dataset.wx);getWx(k).then(g=>{el.innerHTML=wxFacts(k,g);}).catch(()=>{el.textContent='Forecast unavailable';});});}
+async function loadPasses(force){if(tab==='passes'&&!$('#passGrid').childElementCount){$('#passGrid').innerHTML='<div class="quiet">Asking Caltrans for all ten roads…</div>';$('#elsewhere').innerHTML='<div class="meta">Loading…</div>';}let cc=null;try{cc=await getCC(force?5e3:110e3);}catch(e){}
+ const idle=$('#idleGrid');if(idle){idle.innerHTML=CORR.slice(0,4).map(k=>passCard(k,cc,true)).join('');fillWx(idle);$('#idleUpd').textContent=cc?'Caltrans, checked '+fT(cc.at):'Caltrans didn’t answer';}
+ if(tab!=='passes')return;const g=$('#passGrid');const open=[...g.querySelectorAll('details')].map(d=>d.open?d.closest('.pc').querySelector('h3').textContent:'');
+ g.innerHTML=CORR.map(k=>passCard(k,cc)).join('');g.querySelectorAll('details').forEach(d=>{if(open.includes(d.closest('.pc').querySelector('h3').textContent))d.open=true;});fillWx(g);
+ $('#passUpd').textContent=cc?'Checked '+fT(cc.at)+' · updates every 2 min':'Couldn’t reach Caltrans';
+ $('#passNote').innerHTML=cc?'':'<div class="note bad" style="margin:0 0 14px">Couldn’t reach Caltrans. Status is unknown, not clear. '+ext(QM,'Open QuickMap')+'</div>';
+ const el=$('#elsewhere');if(!cc){el.innerHTML='<div class="meta">Unavailable until Caltrans answers.</div>';return;}
+ const rest=cc.recs.filter(c=>c.inService&&c.lv>=1&&!CORR.some(k=>k.box&&inBox(c,k)));const by={};rest.forEach(c=>(by[c.route]=by[c.route]||[]).push(c));
+ const miss=cc.failed.length?'<div class="meta">Caltrans district '+esc(cc.failed.join(', '))+' didn’t answer, so this list may be incomplete.</div>':'';
+ el.innerHTML=miss+(Object.keys(by).length?Object.keys(by).sort().map(r=>{const w=worst(by[r]);return'<details><summary><span class="pill '+lvCls(w.lv)+'" style="margin-right:10px">'+esc(w.code)+'</span>'+esc(r)+' · '+by[r].length+' point'+(by[r].length>1?'s':'')+'</summary>'+by[r].map(c=>ccRow({...c,out:true})).join('')+'</details>';}).join(''):'<div class="meta">No other chain controls or closures posted.</div>');}
+
+/* cameras */
+const CI='https://cwwp2.dot.ca.gov/data/';
+const cam=(n,h,slug,d)=>({n,h,u:CI+(d||'d3')+'/cctv/image/'+slug+'/'+slug+'.jpg'});
+const CAMS=[cam('Kingvale',['80'],'hwy80atkingvalewb'),cam('Castle Peak',['80'],'hwy80atcastlepeak'),cam('Donner Summit',['80'],'hwy80atdonnersummit'),cam('Donner Lake',['80'],'hwy80atdonnerlake'),
+ cam('Twin Bridges',['50'],'hwy50attwinbridges'),cam('Echo Summit',['50'],'hwy50atechosummit'),cam('Meyers',['50'],'hwy50atmeyers'),cam('Pine Grove, eastbound',['88'],'133ebsr88pinegrove','d10'),
+ cam('West River',['89'],'hwy89atwestriver'),cam('Olympic Valley',['89'],'hwy89atolympicvalley'),cam('Tahoe City',['89','28'],'hwy89athwy28'),
+ cam('Truckee Bypass',['267'],'hwy267attruckeebypass'),cam('Brockway Summit',['267'],'hwy267atbrockwaysummit'),cam('Kings Beach',['267','28'],'hwy28athwy267kingsbeach'),cam('Dollar Point',['28'],'hwy28atdollar')];
+const HN={80:'I-80',50:'US-50',88:'SR-88',89:'SR-89',267:'SR-267',28:'SR-28'};
+let camHwy='all',routeCamFor=null;
+const camFig=(c,sub)=>'<figure class="cam"><a href="'+esc(c.u)+'" target="_blank" rel="noopener" aria-label="Open the '+esc(c.n)+' camera full size"><img loading="lazy" alt="Latest Caltrans camera picture at '+esc(c.n)+'" src="'+esc(c.u)+'?t='+Math.floor(Date.now()/12e4)+'" data-cam-img></a><figcaption>'+esc(c.n)+'<small>'+esc(sub)+'</small></figcaption></figure>';
+document.addEventListener('error',e=>{const i=e.target;if(i.dataset&&'camImg' in i.dataset){const o=document.createElement('span');o.className='off';o.textContent='This camera isn’t sending a picture right now.';i.replaceWith(o);}},true);
+function renderCams(){$('#camChips').innerHTML=[['all','All 15']].concat(Object.keys(HN).sort((a,b)=>['80','50','88','89','267','28'].indexOf(a)-['80','50','88','89','267','28'].indexOf(b)).map(k=>[k,HN[k]])).map(x=>'<button type="button" data-hwy="'+x[0]+'" aria-pressed="'+(camHwy===x[0])+'">'+x[1]+'</button>').join('');
+ $('#camGrid').innerHTML=CAMS.filter(c=>camHwy==='all'||c.h.includes(camHwy)).map(c=>camFig(c,c.h.map(h=>HN[h]).join(' / '))).join('');$('#camUpd').textContent='Pictures requested '+fT(Date.now())+' · every 2 min';}
+async function renderRouteCams(){const R=S,el=$('#routeCams');if(!R||!R.on.length){el.innerHTML='';return;}
+ if(routeCamFor!==R){routeCamFor=R;const ds=[...new Set(R.on.map(c=>c.district))];const res=await Promise.allSettled(ds.map(d=>getJSON('https://cwwp2.dot.ca.gov/data/d'+d+'/cctv/cctvStatusD'+String(d).padStart(2,'0')+'.json',{timeout:20000})));const items=[];
+  res.forEach(r=>{if(r.status==='fulfilled')(r.value.data||[]).forEach(x=>{const c=x.cctv;if(!c||String(c.inService).toLowerCase()==='false')return;const L=c.location||{},u=c.imageData&&c.imageData.static&&c.imageData.static.currentImageURL;if(!u||!/^https:\/\/cwwp2\.dot\.ca\.gov\//.test(u))return;items.push({key:u,u,n:(title(String(L.locationName||'').replace(/^\d+\s*-\s*/,'').replace(/^[NSEW]B\s+/i,'').replace(/^(hwy|sr|us|i)?[\s-]?\d+\s+(at\s+)?/i,''))).replace(/^(\d+)$/,'Junction $1'),lat:+L.latitude,lon:+L.longitude,elev:+L.elevation||0,num:numsOf(L.route)[0]||'',route:L.route||'',dir:L.direction||''});});});
+  R.cams=onRoute(R.route,items,0.5).filter(c=>c.km>=Math.max(0,(R.mtnKm||0)-10)).slice(-12);if(S!==R)return;}
+ if(!R.cams)return;el.innerHTML=R.cams.length?'<h2 class="sec" style="margin-top:0">On your way to '+esc(R.dest.name||'your destination')+'</h2><div class="grid camgrid">'+R.cams.map(c=>camFig(c,c.route+(c.elev?' · '+ft(c.elev)+' ft':'')+' · mile '+mi(c.km))).join('')+'</div><h2 class="sec">Tahoe cameras</h2>':'';}
+function loadCams(){renderCams();renderRouteCams();}
+
+/* storm watch */
+const ZONES={CAZ133:'Donner Summit side',CAZ136:'Echo Summit and Carson Pass side',CAZ072:'Tahoe and Truckee',NVZ002:'Nevada side of Tahoe',NVZ003:'Reno and Carson City'};
+const STORM=[CORR[0],CORR[1],CORR[2],CORR[3],{id:'spooner',name:'Spooner Summit',hwy:'US-50 (NV)',wx:[39.1045,-119.8965]}];
+let AL=null;
+async function getAlerts(){const j=await getJSON('https://api.weather.gov/alerts/active?zone='+Object.keys(ZONES).join(','),{timeout:15000});const seen=new Set();
+ const list=(j.features||[]).map(f=>f.properties).filter(a=>a&&a.status==='Actual'&&!seen.has(a.id)&&seen.add(a.id));const rk={Extreme:0,Severe:1,Moderate:2,Minor:3};list.sort((a,b)=>(rk[a.severity]??4)-(rk[b.severity]??4));AL={list,at:Date.now()};
+ const w=list.filter(a=>/winter|snow|blizzard|avalanche|ice|wind|freez/i.test(a.event)).length;$('#alertN').hidden=!w;$('#alertN').textContent=w;const big=list.filter(a=>/^(blizzard|winter storm|ice storm|avalanche) warning/i.test(a.event)),b=$('#ban');b.hidden=!big.length;if(big.length){const ev=big.find(a=>/blizzard/i.test(a.event))||big[0];const same=big.filter(a=>a.event===ev.event);const zs=[...new Set(same.flatMap(a=>((a.geocode&&a.geocode.UGC)||[]).map(z=>ZONES[z]).filter(Boolean)))];const st=Math.min(...same.map(a=>Date.parse(a.onset||a.effective)));b.innerHTML='<a href="#storm"><b>'+esc(ev.event)+'</b><span class="z">'+(st>Date.now()?'Starts '+esc(fDT(st)):'In effect now')+' · '+esc(zs.join(', '))+'</span><span class="go2">Storm watch</span></a>';}return AL;}
+const shortWx=v=>{const x=Array.isArray(v)&&v.find(w=>w&&w.weather);if(!x)return'Dry';const s=[x.intensity&&x.intensity!=='none'?x.intensity.replace(/_/g,' '):'',x.weather.replace(/_/g,' ')].filter(Boolean).join(' ');return s[0].toUpperCase()+s.slice(1);};
+async function loadStorm(){try{const a=await getAlerts();
+  $('#alerts').innerHTML=a.list.length?a.list.map(x=>{const zs=((x.geocode&&x.geocode.UGC)||[]).map(z=>ZONES[z]).filter(Boolean);const end=x.ends||x.expires;return'<article class="al'+(/warning/i.test(x.event)?'':' watch')+'"><h3>'+esc(x.event)+'</h3><div class="meta">'+esc(zs.join(', '))+(x.onset?' · '+esc(fDT(Date.parse(x.onset))):'')+(end?' to '+esc(fDT(Date.parse(end))):'')+'</div><details><summary>Read the full alert</summary><p>'+esc(x.description||'')+'</p>'+(x.instruction?'<p>'+esc(x.instruction)+'</p>':'')+'</details></article>';}).join(''):'<div class="quiet"><b>No active alerts</b> for the Sierra crest, Tahoe, Truckee, Reno or Carson City.</div>';
+  $('#stormUpd').textContent='Alerts checked '+fT(a.at)+' · every 2 min';
+ }catch(e){$('#alerts').innerHTML='<div class="note bad">Couldn’t load National Weather Service alerts. '+ext('https://www.weather.gov/','Check weather.gov')+'</div>';$('#stormUpd').textContent='Alerts unavailable';}
+ const t0=Date.now(),off=[0,6,12,24,36,48];const p=laParts(t0),dow=new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay();let fri=laTime(p.y,p.m,p.d+((5-dow+7)%7),12);if(dow===6)fri=laTime(p.y,p.m,p.d-1,12);if(dow===0)fri=laTime(p.y,p.m,p.d-2,12);const fp=laParts(fri),sunEnd=laTime(fp.y,fp.m,fp.d+3,0);
+ const gs=await Promise.all(STORM.map(k=>getWx(k).catch(()=>null)));
+ $('#fx').innerHTML='<thead><tr><th scope="col">Pass</th>'+off.map(o=>'<th scope="col">'+(o?esc(fDT(t0+o*H).replace(/:\d\d/,'')):'Now')+'</th>').join('')+'<th scope="col">48 h snow</th><th scope="col">Snow this weekend</th></tr></thead><tbody>'+STORM.map((k,i)=>{const g=gs[i];const hd='<th scope="row">'+esc(k.name)+'<small>'+esc(k.hwy)+'</small></th>';if(!g)return'<tr>'+hd+'<td colspan="8">Forecast unavailable. Treat it as unknown, not clear.</td></tr>';
+  return'<tr>'+hd+off.map((o,j)=>{const t=t0+o*H,T=at(g.temp,t),s=j?sumOver(g.snow,t0+off[j-1]*H,t):null,gu=at(g.gust,t);return'<td><span class="T tn">'+(T==null?'n/a':Math.round(T)+'°')+'</span>'+esc(shortWx(at(g.wx,t)))+(s!=null&&s>=0.05?'<br><span class="sn">+'+inch(s)+' snow</span>':'')+(gu!=null&&gu>=30?'<br>Gusts '+Math.round(gu)+' mph':'')+'</td>';}).join('')+'<td class="tot tn">'+inch(sumOver(g.snow,t0,t0+48*H))+'</td><td class="tot tn">'+inch(sumOver(g.snow,Math.max(t0,fri),sunEnd))+'</td></tr>';}).join('')+'</tbody>';}
+
+/* road guides */
+const START=[
+ {n:'From the Bay Area',p:['Head for the shore you’re staying on. I-80 over Donner serves Truckee, Northstar and Palisades. US-50 over Echo Summit serves South Lake Tahoe, Heavenly and Sierra-at-Tahoe. SR-88 is the direct road to Kirkwood.','I-80 is the widest of the three, but it stops for spin-outs and whiteouts like the others. If your road is closed, compare the other two before you turn around: driving around the lake afterward can add an hour or more.'],from:'San Francisco, CA'},
+ {n:'From Sacramento',p:['I-80 and US-50 both start here, so you can wait and choose with the latest report. Decide before you leave the valley, because there is no quick way across between them once you climb.','For Kirkwood, go through Jackson on SR-88. Mormon Emigrant Trail looks shorter on a map but isn’t plowed in winter.'],from:'Sacramento, CA'}];
+const GUIDES=[
+ {c:'donner',t:'The main route to North Lake and Reno. Chain controls often start between Colfax and Kingvale, and holds for spin-outs are common near the summit.',alt:'US-50, if you’re going to South Lake Tahoe',go:[['sugarbowl','Sugar Bowl'],['boreal','Boreal']]},
+ {c:'echo',t:'The main route to South Lake Tahoe. It’s steep and narrow above Twin Bridges, and crews can stop traffic near the summit for avalanche control.',alt:'SR-88 to Luther Pass, when both are open',go:[['heavenly','Heavenly'],['sierra','Sierra-at-Tahoe']]},
+ {c:'carson',t:'The road to Kirkwood, and the highest of the three from the west. Carson Spur, just west of Kirkwood, closes for avalanche control. Services are sparse past Pioneer.',alt:'US-50 to Luther Pass, then SR-88 west',go:[['kirkwood','Kirkwood']]},
+ {c:'luther',t:'Links Kirkwood’s side of the crest to Meyers. Useful when Echo Summit is closed, or to reach Kirkwood from South Lake Tahoe.',alt:'US-50 over Echo Summit',go:[['kirkwood','Kirkwood']]},
+ {c:'emerald',t:'A narrow cliff road along the west shore. It closes often after heavy snow and can stay closed for days.',alt:'Drive around the east shore on US-50 and NV-28',go:[['homewood','Homewood']]},
+ {c:'river',t:'Follows the river from Truckee to both Palisades bases and Tahoe City. Expect long ski-traffic queues on weekend mornings and afternoons.',alt:'SR-267 to Kings Beach, then SR-28',go:[['palisades','Palisades Tahoe'],['alpine','Alpine base']]},
+ {c:'brockway',t:'Truckee to Northstar and Kings Beach. The steep part is past Northstar, so skiers staying north of the summit often miss the worst of it.',alt:'SR-89 to Tahoe City, then SR-28',go:[['northstar','Northstar']]},
+ {c:'north',t:'The lakeshore road through Tahoe City, Carnelian Bay and Kings Beach. Low and slow; ice in the shade is the usual problem.',alt:'SR-267 and SR-89 through Truckee',go:[['diamond','Diamond Peak']]},
+ {c:'rose',t:'Reno to Incline Village over 8,911 ft. It’s exposed to wind, and Nevada sets its own controls, so check Nevada 511.',alt:'I-80 to Truckee, then SR-267',go:[['rose','Mt. Rose'],['diamond','Diamond Peak']]},
+ {c:'stateline',t:'I-80 through the Truckee River canyon to Reno. Storms over Donner can hold traffic here in both directions.',alt:'No nearby paved alternate. Wait it out in Truckee or Reno',go:[]}];
+async function loadGuides(){$('#startGuides').innerHTML=START.map(s=>'<div class="card txt"><h2>'+esc(s.n)+'</h2>'+s.p.map(x=>'<p>'+esc(x)+'</p>').join('')+'<div class="lk" style="margin-top:12px"><a href="#planner" data-from="'+esc(s.from)+'">Plan from '+esc(s.from.split(',')[0])+'</a></div></div>').join('');
+ const draw=cc=>{$('#guideGrid').innerHTML=GUIDES.map(g=>{const k=CORR.find(c=>c.id===g.c),s=cc===undefined?{lv:null,label:'Checking…'}:corrState(k,cc);return'<article class="pc guide"><div class="hd"><div><h3>'+esc(k.name)+'</h3><div class="meta">'+esc(k.hwy)+' · '+esc(k.area)+(k.elev?' · '+ft(k.elev)+' ft':'')+'</div></div><span class="pill '+lvCls(s.lv)+'">'+esc(s.label)+'</span></div><div style="font-size:15px">'+esc(g.t)+'</div><div class="meta"><b>If it’s closed:</b> '+esc(g.alt)+'.</div><div class="lk">'+g.go.map(x=>'<a href="#planner" data-dest="'+x[0]+'">Plan '+esc(x[1])+'</a>').join('')+(k.cam?'<a href="#cameras" data-cam="'+k.cam+'">Cameras</a>':'')+'</div></article>';}).join('');};
+ if(!CCL)draw(undefined);let cc=null;try{cc=await getCC(110e3);}catch(e){}draw(cc);}
+
+/* chain guide */
+function chainTool(){const tire=$('#cgTire').value,drive=$('#cgDrive').value,low=$('#cgTread').value==='low';const snow=(tire==='winter'||tire==='ms')&&!low;
+ const v={drive,tireType:tire==='winter'?'winter':tire==='summer'?'summer':'all-season',ms:snow,tire:$('#cgSize').value};if(low&&tire==='winter')v.tireType='all-season';
+ let h='';[1,2,3].forEach(L=>{const on=verdictFor(v,L,null).req==='on';h+='<div class="lvl"><span class="pill '+(on?'chain':'clear')+'">R-'+L+'</span><div><b>'+(on?'Chains on':'Carry chains')+'</b><span class="meta">'+(on?'On the '+esc(driveWheels(v))+'.':'You can drive through without fitting them, unless an officer says otherwise.')+'</span></div></div>';});
+ if(tire==='unsure')h+='<div class="note">Until you’ve checked the sidewall, plan as if your tires don’t count.</div>';if(tire==='summer')h+='<div class="note bad">Summer tires lose grip in the cold. Don’t take this car into snow, even with chains.</div>';
+ if(v.tire.trim()){const c=chainFor(v);h+='<div class="note">'+(c.ok?'For '+esc(c.size)+': <b>'+esc(c.name)+'</b>. Check your manual for clearance, and confirm the size on the package.':esc(c.msg))+'</div>';}
+ $('#cgOut').innerHTML=h;}
+function loadChains(){const list=cars();$('#cgCarRow').hidden=!list.length;const cur=$('#cgCar').value;$('#cgCar').innerHTML='<option value="">Choose a car</option>'+list.map(v=>'<option value="'+esc(v.id)+'">'+esc(carName(v))+'</option>').join('');if(list.some(v=>v.id===cur))$('#cgCar').value=cur;chainTool();weight();}
+function weight(){const c=+$('#wtCurb').value,l=+$('#wtLoad').value||0,o=$('#wtOut');if(!c){o.textContent='';return;}const t=c+l;o.textContent=ft(t)+' lb loaded. '+(t>=6000?'That’s 6,000 lb or more, so the R-1 snow-tire exception doesn’t cover you.':t>=5700?'That’s close to the limit. Weigh it loaded to be sure.':'That’s under 6,000 lb.');}
+$('#cgCar').addEventListener('change',e=>{const v=cars().find(x=>x.id===e.target.value);if(!v)return;$('#cgDrive').value=v.drive;$('#cgTire').value=v.tireType==='winter'?'winter':v.tireType==='summer'?'summer':v.ms?'ms':'plain';$('#cgSize').value=v.tire;chainTool();});
+['cgDrive','cgTire','cgTread','cgSize'].forEach(i=>$('#'+i).addEventListener('input',chainTool));['wtCurb','wtLoad'].forEach(i=>$('#'+i).addEventListener('input',weight));
+
+/* tab switching: each tab has its own address, so Back and bookmarks work */
+const TABS={planner:()=>{if(!S)loadPasses();},passes:loadPasses,cameras:loadCams,storm:loadStorm,guides:loadGuides,chains:loadChains};
+function showTab(){const h=location.hash.slice(1);const nt=TABS[h]?h:'planner';const moved=nt!==tab;tab=nt;Object.keys(TABS).forEach(t=>$('#view-'+t).hidden=t!==tab);
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+tab){a.setAttribute('aria-current','page');const n=a.parentElement;n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2;}else a.removeAttribute('aria-current');});
+ document.title=(tab==='planner'?'':document.querySelector('.tabs a[aria-current]').firstChild.textContent.trim()+' · ')+'Powder Route';if(moved)scrollTo(0,0);TABS[tab]();}
+addEventListener('hashchange',showTab);
+document.addEventListener('click',e=>{const r=e.target.closest('[data-refresh]');if(r){r.disabled=true;Promise.resolve(TABS[r.dataset.refresh](true)).finally(()=>{r.disabled=false;});}
+ const c=e.target.closest('[data-cam]');if(c)camHwy=c.dataset.cam;const hw=e.target.closest('[data-hwy]');if(hw){camHwy=hw.dataset.hwy;renderCams();$('#camChips [data-hwy="'+camHwy+'"]').focus();}
+ const f=e.target.closest('[data-from]');if(f){$('#from').value=f.dataset.from;collapseTrip(false);}const d=e.target.closest('[data-dest]');if(d){$('#dest').value=d.dataset.dest;$('#destCustomRow').hidden=true;collapseTrip(false);}});
+setInterval(()=>{if(document.hidden)return;if(tab==='planner'||tab==='guides'||tab==='chains'){if(tab==='planner'&&!S&&!running)loadPasses();}else TABS[tab]();if(tab!=='storm')getAlerts().catch(()=>{});},12e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['passes','cameras','storm'].includes(tab))TABS[tab]();});
+
 gCount();
-if(loadInputs()){run();}
+{const saved=loadInputs();showTab();if(saved)run();if(tab!=='storm')getAlerts().catch(()=>{});}
 }
 </script>
 </body>
